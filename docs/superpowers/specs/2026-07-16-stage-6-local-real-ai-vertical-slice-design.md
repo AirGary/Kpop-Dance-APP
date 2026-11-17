@@ -1,5 +1,7 @@
 # Stage 6 本地真实 AI 动作分解闭环设计
 
+> **历史 Stage 6 闭环规格。** 已完成的本地 API、结果包和 iOS 集成证据保留有效。2026-08-18 起，高清 macOS 成员 Fancam Demo 是当前优先阶段；本文件的 Xcode-first、720p/30fps 代理优先和“不导出视频”范围不再是最终成员 Fancam 的技术或验收约束。以 `docs/PRODUCT_DESIGN.md` 为准。
+
 ## 1. 目标
 
 Stage 6 交付一条可在 Xcode 中体验的真实 AI 最小闭环：用户导入舞蹈视频，Mac 本地 AI Worker 检测真实舞者，用户选择一名目标舞者，Worker 生成目标轨迹、人体骨架、动作节点、重复组、难度与节拍，App 下载并保存 Analysis Package，最后在原视频上实时绘制聚光、可开关骨架和动作时间轴。

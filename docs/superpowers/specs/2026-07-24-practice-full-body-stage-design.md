@@ -1,5 +1,7 @@
 # Stage Lab 练习页全身锁定舞台设计
 
+> **保留的 iOS 呈现规范。** 无黄色框、全身优先、可靠性不足时回退完整画面等视觉与安全规则继续有效。其 iPhone-first 实施顺序调整为阶段 2：先完成 macOS 成员 Fancam Demo 验收，再适配 iOS，见 `docs/PRODUCT_DESIGN.md`。
+
 **状态：** 已确认，等待实施计划
 
 ## 目标
