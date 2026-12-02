@@ -1,0 +1,66 @@
+{
+  "status": "PASS: frozen evidence consistency only",
+  "check_groups": 7,
+  "inferred_baseline": 283,
+  "conflicting_tracks": 12,
+  "summary": {
+    "baseline": {
+      "covered": 0,
+      "referenceMismatches": [],
+      "unreviewed": []
+    },
+    "cbiou": {
+      "covered": 60,
+      "referenceMismatches": [],
+      "unreviewed": [
+        332,
+        333,
+        334,
+        335
+      ]
+    },
+    "sam": {
+      "covered": 60,
+      "referenceMismatches": [],
+      "unreviewed": [
+        332,
+        333,
+        334,
+        335
+      ]
+    },
+    "combined": {
+      "covered": 60,
+      "referenceMismatches": [],
+      "unreviewed": [
+        332,
+        333,
+        334,
+        335
+      ]
+    }
+  },
+  "masks_sha256": "6b18a0f86e1ea2d3b5c179d75a49377472282621894cbaf2167b870edb409406",
+  "hashes": {
+    "/Users/garysmac/Downloads/videoplayback.mp4": "f2aa1bc6cc5fade80c848db38b83e862c4c5c25dd7dfef722e97294dd29aa12c",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/new-baseline-20261104-run1/paths.json": "8dfa2f7c999fd31094c47f65b4f566d658b564bbc8083f1f9d3bb4a084805f94",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/new-baseline-20261104-run1/anchors.json": "d12fe2b0bc1023ed8af85e0af0f9157c9b9211496942136fb6a6848009d00e7f",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/new-baseline-20261104-run1/observations.json": "8943377c5360693417607f4d457bfe29ad154bd448570454d0a73c425c310ee1",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/new-baseline-20261104-run1/early-reentry-continuity-full.json": "83940b284baf9ffc9b3c407c8fc7d8942fbcf7c31c7ee8c7d6dd01b384d63421",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/new-baseline-20261104-run1/quality-offline-gap-fill.json": "4c8689cd8d3258139d83d552c18effda0583b2f641fe1c220c1cc74a92062a77",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/render_quality_r10.py": "bee01b7b7e7f1a020c3c2a12dff1286c1bb2f5926e8320d372e7f0f11c2099d6",
+    "/Users/garysmac/.codex/worktrees/6985/kpop\u7ffb\u8df3/backend/workers/analysis/stage_lab_analysis/fancam_demo/preview_render.py": "2a7654a9a49a90af4fd62aa53b43a469a0f9b904d9ce0d02bd7f8e79c89fccb1",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/four-way-gap.json": "db2a4166b042dfd6bf5709d0b67849040f5d7d8a170c4efc80e590d4a4ab62e7",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/cbiou-full-identity-audit.json": "0a3a5d7df3b0a6e14cb751999d39bf1df86e56dba226bd0fd6954c8df0181772",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/cbiou-replay-full.json": "9d3df3f93699c4d1145f6698455a63dde237850f0c1e7bb693e0a5883b91027f",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/cbiou-replay-36s.json": "0ecc60b5232e4641534d5b6ef3da9772d9275f21776138f8f3ce40a0d57138e2",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/sam-gap-run1/receipt.json": "bc295c846506b637acd76f4b91772daf179d380880be5b8271942f5be93900e4",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/B-combined-trial-r13.json": "644b1a63bc2592802c57753a7d2cab538cbcb43abd1b22fae8059f13010125e1",
+    "/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb/B-mask-framing-r14.json": "89edfca7081df01fdd72cf091f7ba840074f403de28213affefc13091049c896",
+    "scripts/audit-track-identities.py": "630c34df32840459ce2982f027772df2502e179375a18bc1ccbdcbf5cf1c6d2b",
+    "scripts/compare-gap-models.py": "b0823f108875eb35a4cbd311938d205a9000c6f70fc6ad28b9d6f8b3231ab668",
+    "scripts/render-combined-trial.py": "2781d1909f269900bf6060927fa3302fde848130bf79b72cf385e2dc6f9dd88e",
+    "scripts/replay-cbiou.py": "b8062e739eeec5936bbb0d16e8de3f1a07ea25835e25d161674591f1182e04c5",
+    "scripts/replay-sam-gap.py": "56e74ec04db0e828c4ba3edcd3c453739b7c1426f4b85cdf433be03d79a083c6"
+  }
+}
