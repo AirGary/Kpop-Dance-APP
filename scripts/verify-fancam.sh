@@ -23,7 +23,7 @@ export PYTHONDONTWRITEBYTECODE=1
 printf '%s\n' '== Worker + fancam_demo unit tests =='
 "$python" -m pytest backend/workers/analysis/tests -q -p no:cacheprovider
 
-for suite in multimodel_tracking multimodel_acceptance; do
+for suite in multimodel_tracking multimodel_acceptance trophy; do
   printf '== %s ==\n' "$suite"
   "$python" -B -m unittest discover -s "tests/$suite"
 done
