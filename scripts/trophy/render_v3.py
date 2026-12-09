@@ -39,6 +39,8 @@ MIN_CROP_H = 400          # caps upscaling at 3.2x of source pixels
 SIZE_SMOOTH_S = 0.9       # gaussian sigma (seconds) for the scale path
 CENTER_SMOOTH_S = 0.18    # gaussian sigma (seconds) for the centre path
 SIZE_JUMP = 1.45          # pick rejected if its size differs from local median by more
+CORRIDOR = 1.2            # candidate centre must be within this many box widths of the anchor
+OCCLUDED_DIST = 0.27      # appearance distance above which the target counts as hidden (clean p90 0.23)
 KP_CONF = 0.35            # keypoint confidence considered "visible"
 MARGIN = 0.06             # fraction of crop height kept free around visible keypoints
 TORSO_IDX = (5, 6, 11, 12)
@@ -82,8 +84,80 @@ def _torso(pose):
     return float(np.linalg.norm(shoulder - hip)), (shoulder + hip) / 2
 
 
-def track(frames: list[dict]) -> dict[str, np.ndarray]:
-    """Per sampled frame: body scale S, torso centre (x, y), keypoints; NaN when unknown."""
+def appearance_features(source: Path, frames: list[dict]) -> dict[int, list[np.ndarray]]:
+    """HSV histograms (upper body + legs) of every detected box in every sampled frame."""
+    import cv2
+    wanted = {f["i"]: f for f in frames}
+    capture = cv2.VideoCapture(str(source))
+    features, index = {}, -1
+    while True:
+        ok, frame = capture.read()
+        if not ok:
+            break
+        index += 1
+        if index not in wanted:
+            continue
+        hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+        boxes = []
+        for b in wanted[index]["boxes"]:
+            x0, y0, x1, y1 = b[:4]
+            w, h = x1 - x0, y1 - y0
+            rx0, rx1 = int(x0 + .25 * w), int(x1 - .25 * w)
+            parts = []
+            for a, z in ((.18, .5), (.55, .9)):
+                ry0, ry1 = int(y0 + a * h), int(y0 + z * h)
+                roi = hsv[max(0, ry0):max(ry0 + 1, ry1), max(0, rx0):max(rx0 + 1, rx1)]
+                hist = cv2.calcHist([roi], [0, 1, 2], None, [6, 3, 4], [0, 180, 0, 256, 0, 256]).flatten()
+                parts.append(hist / max(hist.sum(), 1))
+            boxes.append(np.concatenate(parts))
+        features[index] = boxes
+    return features
+
+
+def _iou(a, b) -> float:
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def _bhattacharyya(v: np.ndarray, model: np.ndarray) -> float:
+    half = len(model) // 2
+    return float(np.mean([1 - np.sum(np.sqrt(v[s] * model[s])) for s in (slice(0, half), slice(half, None))]))
+
+
+def target_model(frames: list[dict], features) -> np.ndarray:
+    """Median appearance of clean picks: pose present, anchor inside the box, no overlapping person."""
+    clean = []
+    for f in frames:
+        k = f["pick"]
+        if k is None or f["pose"] is None:
+            continue
+        b = f["boxes"][k]
+        if not b[0] <= f["ax"] <= b[2]:
+            continue
+        if any(_iou(b, o) > 0.05 for j, o in enumerate(f["boxes"]) if j != k):
+            continue
+        clean.append(features[f["i"]][k])
+    if len(clean) < 20:
+        raise ValueError("too few clean frames to build the target appearance model")
+    model = np.median(clean, axis=0)
+    half = len(model) // 2
+    model[:half] /= max(model[:half].sum(), 1e-9)
+    model[half:] /= max(model[half:].sum(), 1e-9)
+    return model
+
+
+def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
+    """Per sampled frame: body scale S, torso centre (x, y), keypoints; NaN when unknown.
+
+    The pick stays the anchor-based one (clothing colour alone cannot tell the several
+    black-clad dancers apart). With appearance features, a pick whose clothing does not
+    match the target (someone standing in front of it) marks the frame occluded: size
+    is held from neighbours and the centre follows the manual anchor, so the camera does
+    not zoom onto the person in front.
+    """
     n = len(frames)
     t = np.array([f["t"] for f in frames])
     box_h = np.full(n, np.nan)
@@ -93,35 +167,43 @@ def track(frames: list[dict]) -> dict[str, np.ndarray]:
             box_h[i] = b[3] - b[1]
     sample_rate = 1 / np.median(np.diff(t))
     local = _rolling(box_h, int(sample_rate * 1.5), np.median)
+    model = target_model(frames, features) if features is not None else None
 
     scale = np.full(n, np.nan)
     cx = np.full(n, np.nan)
     cy = np.full(n, np.nan)
+    occluded = np.zeros(n, dtype=bool)
     keypoints = [None] * n
     repicked = dropped = 0
     for i, f in enumerate(frames):
         boxes = [b[:4] for b in f["boxes"]]
-        chosen = f["pick"]
         ref = local[i]
+
         def bad(k):
             b = boxes[k]
             h = b[3] - b[1]
-            far = abs((b[0] + b[2]) / 2 - f["ax"]) > max(1.2 * (b[2] - b[0]), 60)
+            far = abs((b[0] + b[2]) / 2 - f["ax"]) > max(CORRIDOR * (b[2] - b[0]), 60)
             return far or (np.isfinite(ref) and max(h / ref, ref / h) > SIZE_JUMP)
+
+        def hidden(k):
+            return model is not None and _bhattacharyya(features[f["i"]][k], model) > OCCLUDED_DIST
+
+        # keep the anchor-based pick; only replace it when its size/position is implausible,
+        # and never by a box whose clothing does not match the target
+        chosen = f["pick"]
         if chosen is not None and bad(chosen):
-            alternatives = [k for k in range(len(boxes)) if k != chosen and not bad(k)]
-            if alternatives:
-                chosen = min(alternatives, key=lambda k: abs((boxes[k][0] + boxes[k][2]) / 2 - f["ax"]))
-                repicked += 1
-                pose = None  # pose was estimated on the rejected box
-            else:
-                chosen = None
-                dropped += 1
-                pose = None
-        else:
-            pose = f["pose"]
-        if chosen is None:
+            alternatives = [k for k in range(len(boxes)) if k != chosen and not bad(k) and not hidden(k)]
+            chosen = min(alternatives, key=lambda k: abs((boxes[k][0] + boxes[k][2]) / 2 - f["ax"])) if alternatives else None
+        if chosen is None or hidden(chosen):
+            # target hidden behind someone (or lost): hold size, follow the manual anchor
+            occluded[i] = True
+            cx[i] = f["ax"]
             continue
+        if chosen is None:
+            dropped += 1
+            continue
+        pose = f["pose"] if chosen == f["pick"] else None
+        repicked += chosen != f["pick"]
         b = boxes[chosen]
         torso = _torso(pose)
         box_scale = b[3] - b[1]
@@ -134,9 +216,9 @@ def track(frames: list[dict]) -> dict[str, np.ndarray]:
             cy[i] = b[1] + 0.40 * box_scale  # torso centre sits ~40% down a standing box
         if pose is not None:
             keypoints[i] = np.asarray(pose, dtype=float)
-    return {"t": t, "scale": scale, "cx": cx, "cy": cy, "keypoints": keypoints,
-            "stats": {"samples": n, "repicked": repicked, "dropped": dropped,
-                      "unknown": int(np.isnan(scale).sum())}}
+    return {"t": t, "scale": scale, "cx": cx, "cy": cy, "keypoints": keypoints, "occluded": occluded,
+            "stats": {"samples": n, "repicked": int(repicked), "dropped": dropped,
+                      "occluded": int(occluded.sum()), "unknown": int(np.isnan(scale).sum())}}
 
 
 def plan(tr: dict, fps: float, frame_count: int, width: int, height: int) -> dict[str, np.ndarray]:
@@ -263,12 +345,15 @@ def main() -> None:
     parser.add_argument("--report", type=Path)
     parser.add_argument("--start", type=float, default=0.0)
     parser.add_argument("--end", type=float)
+    parser.add_argument("--no-appearance", dest="appearance", action="store_false",
+                        help="disable the clothing check (v3.0 behaviour)")
     args = parser.parse_args()
 
     data = json.loads(args.pose.read_text())
     src = data["source"]
     fps, count, width, height = src["fps"], src["frames"], src["width"], src["height"]
-    tr = track(data["frames"])
+    features = appearance_features(args.source, data["frames"]) if args.appearance else None
+    tr = track(data["frames"], features)
     crops = plan(tr, fps, count, width, height)
     v2 = v2_path(args.anchors, fps, count, data["anchors"]["scale"], width) if args.anchors else None
     report = {"track": tr["stats"], **metrics(tr, crops, fps, v2, width, height),
