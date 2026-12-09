@@ -1,4 +1,8 @@
 """Read-only actual r16 mapping, artifact and geometry audit; never encode."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+import local_paths  # noqa: E402
 import hashlib
 import json
 from pathlib import Path
@@ -7,9 +11,9 @@ import numpy as np
 from stage_lab_analysis.detection import NormalizedBox
 from stage_lab_analysis.fancam_demo.preview_render import _camera_boxes, _resolve_box_at, _stable_crops
 
-EXP = Path('/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb')
+EXP = local_paths.EXP_ROOT
 RUN = EXP/'new-baseline-20261104-run1'
-R15 = Path('/Users/garysmac/.codex/visualizations/2026/11/19/01a1f23d-4542-76f1-89e4-eb1b8fdf03ed/render-r15')
+R15 = local_paths.RENDER_R15
 OUT = R15/'full-regression-r16'
 read = lambda p: json.loads(p.read_text())
 def digest(p):

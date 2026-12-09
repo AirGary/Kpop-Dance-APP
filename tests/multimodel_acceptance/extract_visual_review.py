@@ -1,12 +1,16 @@
 """Local sampled source/baseline/candidate contact sheets; no video encoding."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+import local_paths  # noqa: E402
 import cv2
 import numpy as np
 from pathlib import Path
 
-root = Path('/Users/garysmac/.codex/visualizations/2026/11/19/01a1f23d-4542-76f1-89e4-eb1b8fdf03ed/render-r15')
+root = local_paths.RENDER_R15
 out = Path(__file__).parent / 'visual-review-20261120'
 out.mkdir(exist_ok=False)
-paths = [Path('/Users/garysmac/Downloads/videoplayback.mp4'), root/'baseline.mp4', root/'combined.mp4']
+paths = [local_paths.FIVE_MEMBER_SOURCE, root/'baseline.mp4', root/'combined.mp4']
 caps = [cv2.VideoCapture(str(p)) for p in paths]
 times = [27 + i*.5 for i in range(19)]
 for start in range(0, len(times), 4):

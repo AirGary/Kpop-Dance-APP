@@ -1,4 +1,8 @@
 """Receipt/control-flow tests with synthetic bytes, never video encoding."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+import local_paths  # noqa: E402
 import contextlib
 import hashlib
 import io
@@ -11,10 +15,11 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-EXP = Path('/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb')
-SOURCE = '/Users/garysmac/Downloads/videoplayback.mp4'
+EXP = local_paths.EXP_ROOT
+SOURCE = str(local_paths.FIVE_MEMBER_SOURCE)
 
 
+@local_paths.requires(local_paths.EXP_ROOT, local_paths.FIVE_MEMBER_SOURCE)
 class RenderReceiptTests(unittest.TestCase):
     def test_receipt_hashes_actual_mock_outputs_and_parameters(self):
         script = ROOT / 'tests/multimodel_render/compare_short.py'

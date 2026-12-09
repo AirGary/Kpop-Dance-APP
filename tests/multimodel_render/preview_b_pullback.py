@@ -1,4 +1,8 @@
 """Compare the approved B preview with a 15-frame return to full stage."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+import local_paths  # noqa: E402
 import json
 import math
 import subprocess
@@ -24,7 +28,7 @@ def viewport(start, end, step):
 def main():
     previous = R15 / 'B-face-f917aaeb-20261126' / 'B-prefix.mp4'
     assert digest(previous) == 'c9e87d7627021d6aa7bc15ccdf8c43900f2df271358667384478414c210f6ac2'
-    patch_path = Path('/Users/garysmac/.codex/visualizations/2026/11/19/01a1f23d-14da-75d2-a7e1-37161e571518/face-gap-53-55/B-local-530-533-v1.json')
+    patch_path = local_paths.FACE_GAP_DIR / 'B-local-530-533-v1.json'
     assert digest(patch_path) == 'f917aaebdff4b89fee4088f8579931159614e2c5e8e23dbe3a08c5874b88cb7c'
     patch = json.loads(patch_path.read_text())
     assert digest(SOURCE) == patch['sourceSha256'] and digest(OUT/'actual-mappings.json') == patch['actualMappingsSha256']

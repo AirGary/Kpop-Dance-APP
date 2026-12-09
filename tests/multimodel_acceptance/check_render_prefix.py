@@ -1,4 +1,8 @@
 """Audit frozen R1/prefix preparation without encoding or model inference."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+import local_paths  # noqa: E402
 import contextlib
 import hashlib
 import io
@@ -13,7 +17,7 @@ from stage_lab_analysis.detection import NormalizedBox
 from stage_lab_analysis.fancam_demo.preview_render import _camera_boxes
 
 ROOT = Path(__file__).resolve().parents[2]
-EXP = Path('/Users/garysmac/.codex/visualizations/2026/10/28/01a18119-0908-70c1-a306-30d618d92ffb')
+EXP = local_paths.EXP_ROOT
 PINNED = {
     'scripts/render-combined-trial.py': 'b5e306adccd6f7dbdfa48c36a1fb16efbd9914976b11f8b55e98865df5d5a9ad',
     'tests/multimodel_render/compare_short.py': 'e4e2324746fbe4e7cea02be9d91064752d8893f996152e3c3286d0a0e69e4b9a',
@@ -52,7 +56,7 @@ def owned_tempdir(*args, **kwargs):
     return original_tempdir(*args, **kwargs)
 
 
-argv = [str(script), str(EXP), '/Users/garysmac/Downloads/videoplayback.mp4', str(Path(__file__).parent / 'not-rendered')]
+argv = [str(script), str(EXP), str(local_paths.FIVE_MEMBER_SOURCE), str(Path(__file__).parent / 'not-rendered')]
 with patch.object(sys, 'argv', argv), patch('tempfile.TemporaryDirectory', owned_tempdir), contextlib.redirect_stdout(io.StringIO()):
     old_trace = sys.gettrace()
     sys.settrace(trace)

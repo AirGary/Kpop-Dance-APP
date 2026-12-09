@@ -6,7 +6,7 @@
 
 1. **当前阶段 = 阶段 1「macOS 单人直拍 Demo」，未验收。** 最接近成品的是《82MAJOR Trophy》灰帽舞者 v2（用户评价 85%），但它是 **194 个人工锚点引导的固定裁切**，不是自动跟踪结果。自动链路在五人练习视频上仍有 15 段、共 71.93 秒回退到全景。
 2. **两条主线并行，互不阻塞：** A = 取景质量（v3：主体尺寸稳定、去抖、不切四肢）；B = 自动身份（集合散开后找回同一人，45.9–55.1 秒全员丢失是代表案例）。A 决定“像不像直拍”，B 决定“能不能不靠人工”。
-3. **最大工程障碍不是算法，是可复现性。** 代码分散在 3 个分支 + Gary 的 Mac 本地目录：`fancam_demo` 包只在快照分支；PR #38 的实验脚本写死 `/Users/garysmac/...` 路径；v2 渲染脚本和 194 个锚点不在仓库。第一步必须先合流（任务 T0）。
+3. **最大工程障碍不是算法，是可复现性。** 原先代码分散在 3 个分支 + Gary 的 Mac 本地目录。T0（2026-12-09）已把 PR #38 与快照分支合入本分支、去掉可改的写死路径；剩余缺口是 v2 渲染脚本和 194 个锚点仍只在 Mac，需要 Gary 提供。
 4. **云端（本容器）能做：** 单元测试、纯逻辑/几何/渲染参数开发、代码审查。**不能做：** 真实推理（模型下载域名被网络策略拒绝）、任何用真实视频的验收（源视频只在 Mac）。真实运行和人工观看必须在 Mac。
 
 ## 当前进度
@@ -16,8 +16,9 @@
 | iOS App（导入、上传、候选选人、练习播放器、9:16 跟随、身份确认页） | 已完成，Stage 6 时期 | `main`：`kpop/`；进阶段 2 前冻结 |
 | FastAPI + 本地 Worker（RTMDet-m / ByteTrack / RTMPose / 结果包 v1） | 已完成 | `main`：`backend/`；本次实测 233 通过 1 跳过 |
 | GCP 基础（Cloud Run、Firestore、Storage、Auth） | 已部署，闲置 | `infra/`；预算 JPY 1,000/月 |
-| `fancam_demo` 离线直拍包（离线轨迹、身份融合、EdgeTAM 蒙版、预览渲染、真值、评估） | 代码存在，未合入 `main` | 快照分支 51 个文件；本次实测 477 通过 1 跳过 |
-| 多模型实验（C-BIoU、SAM 2.1 补缺口、人脸辅助重接、全片回归） | 实验阶段，未合入 | PR #38：`scripts/`、`tests/multimodel_*` |
+| `fancam_demo` 离线直拍包（离线轨迹、身份融合、EdgeTAM 蒙版、预览渲染、真值、评估） | T0 已合入本分支（待合 `main`） | `backend/workers/analysis/stage_lab_analysis/fancam_demo/`；477 通过 1 跳过 |
+| 多模型实验（C-BIoU、SAM 2.1 补缺口、人脸辅助重接、全片回归） | T0 已合入本分支，仍属实验 | `scripts/`、`tests/multimodel_*`；本地数据路径见 `tests/local_paths.py` |
+| T0 代码合流 | 云端部分完成；待 Mac 复核 r16 哈希 | 见下文 T0 |
 | 五人练习片 B 成员 r16 全片 | 技术回归通过；用户观感 75% | 178.67 秒，回退 15 段共 71.93 秒 |
 | 其余 4 人全片 | 已生成，未人工验收 | Mac 本地 |
 | Trophy 灰帽 v2 | 用户 85%，阶段性认可 | 人工锚点引导，Mac 本地 |
@@ -73,8 +74,7 @@
 |---|---|---|
 | Python | 3.11（`.local-ai/venv`）+ 3.13（后端） | 3.11.x、3.13 均有 |
 | 后端门禁 | `./scripts/verify-backend.sh` | ✅ 233 passed, 1 skipped |
-| Worker + fancam 单测 | `pytest backend/workers/analysis/tests` | ✅ 快照分支 477 passed, 1 skipped（仅需 `.[dev,fancam]` + opencv-headless，无需 torch） |
-| PR #38 实验单测 | `python -m unittest discover -s tests/multimodel_*` | tracking 30 ✅；render 3 个、acceptance 2 个报错，原因全部是写死的 Mac 路径（T0 修） |
+| Worker + fancam + multimodel 单测 | `./scripts/verify-fancam.sh` | ✅ 477 passed 1 skipped；tracking 30 OK；acceptance 4 OK + 2 跳过；render 3 项跳过（缺 Mac 冻结数据）。仅需 `.[dev,fancam]` + opencv-headless，无需 torch |
 | 推理依赖（torch、mmcv、mmdet、mmpose、openvino） | `scripts/bootstrap-local-ai.sh`，锁文件仅 macOS arm64 | 未装；模型域名 `download.openmmlab.com`、`storage.openvinotoolkit.org` 被网络策略拒绝 |
 | EdgeTAM / SAM 2.1 | `.local-ai/EdgeTAM`（commit `7711e01`）+ `edgetam.pt`；SAM 依赖在实验根目录 | 不可用 |
 | iOS | Xcode 26.6，iPhone 17 Pro Max iOS 26.5 Simulator | 不可用 |
@@ -85,8 +85,21 @@
 ```bash
 python3.11 -m venv /tmp/wv
 /tmp/wv/bin/pip install -e 'backend/workers/analysis[dev,fancam]' opencv-python-headless==4.11.0.86
-PYTHONPATH=backend/workers/analysis /tmp/wv/bin/python -m pytest backend/workers/analysis/tests -q -p no:cacheprovider
+FANCAM_PYTHON=/tmp/wv/bin/python ./scripts/verify-fancam.sh
 ```
+
+### 本地数据位置（T0 后）
+
+实验脚本不再写死 `/Users/garysmac/...`，统一从 `tests/local_paths.py` 读取；默认值是 `~/` 下的原路径，所以 Mac 上不设变量即与原来完全一致。
+
+| 环境变量 | 内容 |
+|---|---|
+| `STAGE_LAB_EXP_ROOT` | 冻结实验根目录（含 `new-baseline-20261104-run1/`、C-BIoU 回放） |
+| `STAGE_LAB_RENDER_R15` | r15/r16 渲染产物目录 |
+| `STAGE_LAB_FACE_GAP_DIR` | 人脸辅助 53–55 秒局部补丁目录 |
+| `STAGE_LAB_FIVE_MEMBER_SOURCE` | 五人练习片 `videoplayback.mp4` |
+
+例外（为保留冻结哈希，按字节保持原样）：`tests/multimodel_render/test_inferred_times.py`（被 `check_render_prefix.py` 钉住）和 `tests/multimodel_render/run_full_regression.py`（被 r16 `runnerSha256` 钉住）。前者由 `verify-fancam.sh` 在缺数据时整组跳过；后者只在 Mac 上运行。
 
 ## 开发前必须准备的东西
 

@@ -1,9 +1,13 @@
 """Read-only verification of real r15 artifacts and recorded decoder evidence."""
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+import local_paths  # noqa: E402
 import hashlib
 import json
 from pathlib import Path
 
-ROOT = Path('/Users/garysmac/.codex/visualizations/2026/11/19/01a1f23d-4542-76f1-89e4-eb1b8fdf03ed/render-r15')
+ROOT = local_paths.RENDER_R15
 
 
 def digest(path):
