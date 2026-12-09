@@ -18,7 +18,7 @@
 | GCP 基础（Cloud Run、Firestore、Storage、Auth） | 已部署，闲置 | `infra/`；预算 JPY 1,000/月 |
 | `fancam_demo` 离线直拍包（离线轨迹、身份融合、EdgeTAM 蒙版、预览渲染、真值、评估） | T0 已合入本分支（待合 `main`） | `backend/workers/analysis/stage_lab_analysis/fancam_demo/`；477 通过 1 跳过 |
 | 多模型实验（C-BIoU、SAM 2.1 补缺口、人脸辅助重接、全片回归） | T0 已合入本分支，仍属实验 | `scripts/`、`tests/multimodel_*`；本地数据路径见 `tests/local_paths.py` |
-| T0 代码合流 | 云端部分完成；待 Mac 复核 r16 哈希 | 见下文 T0 |
+| T0 代码合流 | ✅ 完成 2026-12-09：Mac 复核 verify-fancam 全过（478 + 30 + 6 + 3），check_render_prefix 与 check_r16 均 PASS | PR #39 |
 | 五人练习片 B 成员 r16 全片 | 技术回归通过；用户观感 75% | 178.67 秒，回退 15 段共 71.93 秒 |
 | 其余 4 人全片 | 已生成，未人工验收 | Mac 本地 |
 | Trophy 灰帽 v2 | 用户 85%，阶段性认可 | 人工锚点引导，Mac 本地 |
