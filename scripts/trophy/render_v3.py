@@ -34,9 +34,11 @@ import numpy as np
 OUT_W, OUT_H = 720, 1280
 ASPECT = OUT_W / OUT_H
 TORSO_TO_BODY = 3.22      # median picked-box height / torso length on this video
-TARGET_FILL = 0.62        # standing body height as a fraction of crop height
-MIN_CROP_H = 400          # caps upscaling at 3.2x of source pixels
-SIZE_SMOOTH_S = 0.9       # gaussian sigma (seconds) for the scale path
+TARGET_FILL = 0.66        # body height (box-equivalent) as a fraction of crop height
+MIN_CROP_H = 360          # caps upscaling at 3.6x of source pixels
+MAX_CROP_H = 940          # above the 720 source height the frame is padded with a blurred fill
+SIZE_SMOOTH_S = 1.0       # gaussian sigma (seconds) for the scale path
+SEGMENT_TO_BODY = {"torso": 3.21, "thigh": 4.59, "shin": 4.79}  # median box height / segment, this video
 CENTER_SMOOTH_S = 0.18    # gaussian sigma (seconds) for the centre path
 SIZE_JUMP = 1.45          # pick rejected if its size differs from local median by more
 CORRIDOR = 1.2            # candidate centre must be within this many box widths of the anchor
@@ -149,6 +151,30 @@ def target_model(frames: list[dict], features) -> np.ndarray:
     return model
 
 
+def _body_height(pose):
+    """Standing body height from torso, thigh and shin lengths (median of the available).
+
+    Each segment shortens when it bends towards the camera, so the median of three
+    independent estimates is far steadier than any one of them or the box height.
+    """
+    if pose is None:
+        return None
+    p = np.asarray(pose, dtype=float)
+    ok = lambda *ids: min(p[i, 2] for i in ids) >= KP_CONF
+    seg = lambda a, b: float(np.linalg.norm(p[a, :2] - p[b, :2]))
+    estimates = []
+    if ok(5, 6, 11, 12):
+        torso = np.linalg.norm((p[5, :2] + p[6, :2]) / 2 - (p[11, :2] + p[12, :2]) / 2)
+        estimates.append(torso * SEGMENT_TO_BODY["torso"])
+    thighs = [seg(h, k) for h, k in ((11, 13), (12, 14)) if ok(h, k)]
+    if thighs:
+        estimates.append(max(thighs) * SEGMENT_TO_BODY["thigh"])
+    shins = [seg(k, a) for k, a in ((13, 15), (14, 16)) if ok(k, a)]
+    if shins:
+        estimates.append(max(shins) * SEGMENT_TO_BODY["shin"])
+    return float(np.median(estimates)) if len(estimates) >= 2 else None
+
+
 def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
     """Per sampled frame: body scale S, torso centre (x, y), keypoints; NaN when unknown.
 
@@ -207,8 +233,9 @@ def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
         b = boxes[chosen]
         torso = _torso(pose)
         box_scale = b[3] - b[1]
-        if torso is not None and 2.4 <= box_scale / torso[0] <= 4.4:
-            scale[i] = torso[0] * TORSO_TO_BODY
+        body = _body_height(pose)
+        if torso is not None and body is not None and 0.6 <= box_scale / body <= 1.6:
+            scale[i] = body
             cx[i], cy[i] = torso[1]
         else:
             scale[i] = box_scale
@@ -227,7 +254,8 @@ def plan(tr: dict, fps: float, frame_count: int, width: int, height: int) -> dic
     sample_rate = 1 / np.median(np.diff(t))
     scale = _fill(t, tr["scale"])
     # robust: median over 1s kills single-frame spikes before smoothing
-    scale = _rolling(scale, int(sample_rate * 0.5), np.median)
+    # 75th percentile over 1s: segments only ever look shorter (foreshortening), not longer
+    scale = _rolling(scale, int(sample_rate * 0.5), lambda w: np.percentile(w, 75))
     crop_h = _gauss(scale / TARGET_FILL, SIZE_SMOOTH_S * sample_rate)
     cx = _gauss(_rolling(_fill(t, tr["cx"]), 1, np.median), CENTER_SMOOTH_S * sample_rate)
     cy_torso = _gauss(_rolling(_fill(t, tr["cy"]), 1, np.median), CENTER_SMOOTH_S * sample_rate)
@@ -243,17 +271,20 @@ def plan(tr: dict, fps: float, frame_count: int, width: int, height: int) -> dic
         vis = vis[vis[:, 2] >= KP_CONF]
         if not len(vis):
             continue
+        # vertical only (head, raised hands, feet): growing for sideways arms would change the size
         dy = np.abs(vis[:, 1] - cy[i]).max()
-        dx = np.abs(vis[:, 0] - cx[i]).max()
-        need[i] = max(dy, dx / ASPECT) * 2 / (1 - 2 * MARGIN)
+        need[i] = dy * 2 / (1 - 2 * MARGIN)
     need = _gauss(_rolling(need, int(sample_rate * 0.4), np.max), 0.25 * sample_rate)
-    crop_h = np.clip(np.maximum(crop_h, need), MIN_CROP_H, height)
+    crop_h = np.clip(np.maximum(crop_h, need), MIN_CROP_H, MAX_CROP_H)
 
     frame_t = np.arange(frame_count) / fps
     h = np.interp(frame_t, t, crop_h)
     w = h * ASPECT
-    x = np.clip(np.interp(frame_t, t, cx) - w / 2, 0, width - w)
-    y = np.clip(np.interp(frame_t, t, cy) - h / 2, 0, height - h)
+    x = np.interp(frame_t, t, cx) - w / 2
+    y = np.interp(frame_t, t, cy) - h / 2
+    # stay inside the source where it fits; beyond it the renderer pads with a blurred fill
+    x = np.where(w <= width, np.clip(x, 0, np.maximum(width - w, 0)), (width - w) / 2)
+    y = np.where(h <= height, np.clip(y, 0, np.maximum(height - h, 0)), np.clip(y, height - h, 0))
     return {"x": x, "y": y, "w": w, "h": h, "t": frame_t}
 
 
@@ -328,8 +359,15 @@ def render(source: Path, crops: dict, output: Path, audio: Path | None, start: i
         # sub-pixel crop via affine warp keeps slow zooms from stepping
         sx, sy = OUT_W / w, OUT_H / h
         matrix = np.array([[sx, 0, -x * sx], [0, sy, -y * sy]], dtype=np.float32)
-        encoder.stdin.write(cv2.warpAffine(frame, matrix, (OUT_W, OUT_H), flags=cv2.INTER_CUBIC,
-                                           borderMode=cv2.BORDER_REPLICATE).tobytes())
+        image = cv2.warpAffine(frame, matrix, (OUT_W, OUT_H), flags=cv2.INTER_CUBIC,
+                               borderMode=cv2.BORDER_REPLICATE)
+        if h > frame.shape[0] + 0.5 or w > frame.shape[1] + 0.5 or x < -0.5 or y < -0.5:
+            inside = cv2.warpAffine(np.full(frame.shape[:2], 255, np.uint8), matrix, (OUT_W, OUT_H),
+                                    flags=cv2.INTER_LINEAR, borderValue=0)
+            fill = cv2.GaussianBlur(image, (0, 0), 25) * 0.55
+            alpha = (inside.astype(np.float32) / 255)[..., None]
+            image = (image * alpha + fill * (1 - alpha)).astype(np.uint8)
+        encoder.stdin.write(image.tobytes())
     encoder.stdin.close()
     if encoder.wait() != 0:
         raise RuntimeError("ffmpeg failed")
