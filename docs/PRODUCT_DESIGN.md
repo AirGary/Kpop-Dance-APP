@@ -135,3 +135,21 @@ Stage Lab 是用于 K-pop 翻跳练习的成员 Fancam 工具。用户导入多�
 ## 设计确认
 
 - 2026-08-18：用户确认先验证所选组件能否达到成员 Fancam 效果，再进入 iOS 适配；要求将本设计作为后续开发、测试与评估的长期基准。
+
+## 阶段 1 Task 1 实施记录
+
+- 2026-08-18：macOS 基准 contract 已落在 `backend/workers/analysis/stage_lab_analysis/fancam_demo/`。CLI 直接读取传入高清源，检测器与全身 Re-ID 通过注入接口运行；报告只保留采样数、检测/可用特征直方图、耗时和吞吐，不写入帧、裁切、特征、标签或源路径。
+- 2026-08-18：Task 1 自动测试使用合成注入 reader/detector/embedder；真实高清源与模型运行仍属于私有本机验收，不以合成测试替代真实基准。
+
+## 阶段 1 Task 2 标注与评估协议
+
+- 真值文件从 `docs/fancam-demo-ground-truth.template.json` 复制为本机 ignored 文件 `docs/fancam-demo-ground-truth.local.json`；文件只包含 `schemaVersion`、场景时间戳和匿名 `visibleMemberIds`，禁止源路径、帧、截图、embedding、姓名或凭据。
+- 真值必须包含 30–50 个严格递增时间戳场景。场景应覆盖完整队形、成员交叉、遮挡、背身/转身、快速移动和远景构图；匿名 ID 只用于本机一致性，不代表真实身份档案。
+- 评估输出只允许聚合 `detectionRecall`、`identityAccuracy`、`idSwitches`、`falseLocks` 和 `confirmationRequests`；标签与观察明细不得写入报告、结果包或云端。
+- 缺失观察按未检测处理；错误身份计为 false lock；证据不足的确认请求只计数，不自动合并身份。Task 2 评估结果不能替代后续人工真值复核或 Fancam 观看验收。
+
+## 阶段 1 Task 3 组件选择门禁
+
+- 候选组件必须先具备已审查供应链、Apache-2.0 许可、可复验 CPU probe 和匿名本地真值的聚合评估结果，才能进入成员 Fancam 链路。
+- 选择条件固定为：false lock 为零，检测召回和身份准确率均不低于 0.95，每标注分钟确认请求不超过一次。缺少真值、CPU 证据、供应链审查或任一指标时，结果必须为 `no_safe_candidate`。
+- 当前仅注册 RTMDet-m + OpenVINO 0277 + 既有 tracker baseline；Task 3 不下载、替换或启用其他模型。组件 scorecard 不记录私有源、图像、向量、标签或观察明细。

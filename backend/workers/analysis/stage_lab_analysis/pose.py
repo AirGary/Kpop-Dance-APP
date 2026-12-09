@@ -116,6 +116,13 @@ class RTMPoseEstimator:
         return self._model
 
     def estimate(self, frame: Any, box: tuple[float, float, float, float], time_seconds: float) -> PoseFrame:
+        from mmengine.registry import DefaultScope
+        # MMPose lazy initialization changes the global registry. Restore the
+        # caller's scope so interleaved RTMDet inference remains valid.
+        with DefaultScope.overwrite_default_scope('mmpose'):
+            return self._estimate_with_fallback(frame, box, time_seconds)
+
+    def _estimate_with_fallback(self, frame, box, time_seconds):
         try:
             return self._estimate(frame, box, time_seconds)
         except Exception as error:
