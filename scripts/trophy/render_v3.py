@@ -46,6 +46,9 @@ OCCLUDED_DIST = 0.27      # appearance distance above which the target counts as
 KP_CONF = 0.35            # keypoint confidence considered "visible"
 FALLBACK_GAP_S = 0.5      # target unknown for longer than this -> ease out to the full view
 FALLBACK_EASE_S = 0.35    # gaussian sigma (seconds) of the zoom-out / zoom-in transition
+BRIDGE = True             # re-attach the target inside tracker gaps (bridge_gaps)
+BRIDGE_SINGLE_S = 0.0     # one-sided (unconfirmed) following is trusted only this far into a gap
+BRIDGE_IOU = 0.3          # frame-to-frame box overlap needed to keep following a person
 MARGIN = 0.06             # fraction of crop height kept free around visible keypoints
 TORSO_IDX = (5, 6, 11, 12)
 VISIBLE_IDX = tuple(range(23))
@@ -177,6 +180,59 @@ def _body_height(pose):
     return float(np.median(estimates)) if len(estimates) >= 2 else None
 
 
+def bridge_gaps(frames: list[dict], features=None, model=None) -> dict[int, int]:
+    """Re-attach the target inside stretches where the tracker gave no identity (B line).
+
+    For each gap, follow the person frame to frame (box overlap) forwards from the last
+    confirmed box and backwards from the next confirmed box. A gap frame is filled only
+    when both directions land on the same detection, or when a single direction reaches it
+    and the clothing matches the target model. Everything else stays unknown (full view).
+    Returns {sample index: box index}.
+    """
+    n = len(frames)
+    known = [f["ax"] is not None and f["pick"] is not None for f in frames]
+
+    def chain(start_box, indices):
+        out, box = {}, start_box
+        for i in indices:
+            boxes = frames[i]["boxes"]
+            scored = sorted(((_iou(b[:4], box), k) for k, b in enumerate(boxes)), reverse=True)
+            if not scored or scored[0][0] < BRIDGE_IOU:
+                break
+            # ambiguous if a second person overlaps the previous box almost as much
+            if len(scored) > 1 and scored[1][0] > scored[0][0] - 0.1:
+                break
+            k = scored[0][1]
+            out[i] = k
+            box = boxes[k][:4]
+        return out
+
+    def matches(i, k):
+        return model is None or _bhattacharyya(features[frames[i]["i"]][k], model) <= OCCLUDED_DIST
+
+    filled = {}
+    i = 0
+    while i < n:
+        if known[i]:
+            i += 1
+            continue
+        start = i
+        while i < n and not known[i]:
+            i += 1
+        end = i  # gap is [start, end)
+        fwd = chain(frames[start - 1]["boxes"][frames[start - 1]["pick"]][:4], range(start, end)) if start > 0 else {}
+        bwd = chain(frames[end]["boxes"][frames[end]["pick"]][:4], range(end - 1, start - 1, -1)) if end < n else {}
+        for j in range(start, end):
+            a, b = fwd.get(j), bwd.get(j)
+            if a is not None and a == b and matches(j, a):
+                filled[j] = a
+            elif a is not None and b is None and matches(j, a) and frames[j]["t"] - frames[start]["t"] <= BRIDGE_SINGLE_S:
+                filled[j] = a
+            elif b is not None and a is None and matches(j, b) and frames[end - 1]["t"] - frames[j]["t"] <= BRIDGE_SINGLE_S:
+                filled[j] = b
+    return filled
+
+
 def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
     """Per sampled frame: body scale S, torso centre (x, y), keypoints; NaN when unknown.
 
@@ -196,6 +252,7 @@ def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
     sample_rate = 1 / np.median(np.diff(t))
     local = _rolling(box_h, int(sample_rate * 1.5), np.median)
     model = target_model(frames, features) if features is not None else None
+    bridged = bridge_gaps(frames, features, model) if BRIDGE else {}
 
     scale = np.full(n, np.nan)
     cx = np.full(n, np.nan)
@@ -207,7 +264,10 @@ def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
     for i, f in enumerate(frames):
         boxes = [b[:4] for b in f["boxes"]]
         ref = local[i]
-        if f["ax"] is None:
+        if f["ax"] is None and i in bridged:
+            b = boxes[bridged[i]]
+            f = dict(f, ax=(b[0] + b[2]) / 2, pick=bridged[i], pose=None)
+        elif f["ax"] is None:
             # no identity for the target here (tracker gave no box): unknown, not just hidden
             lost[i] = True
             continue
@@ -252,7 +312,7 @@ def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
             keypoints[i] = np.asarray(pose, dtype=float)
     return {"t": t, "scale": scale, "cx": cx, "cy": cy, "keypoints": keypoints, "occluded": occluded, "lost": lost,
             "stats": {"samples": n, "repicked": int(repicked), "dropped": dropped,
-                      "occluded": int(occluded.sum()), "lost": int(lost.sum()),
+                      "occluded": int(occluded.sum()), "lost": int(lost.sum()), "bridged": len(bridged),
                       "unknown": int(np.isnan(scale).sum())}}
 
 
@@ -418,6 +478,7 @@ def main() -> None:
     parser.add_argument("--report", type=Path)
     parser.add_argument("--start", type=float, default=0.0)
     parser.add_argument("--end", type=float)
+    parser.add_argument("--no-bridge", action="store_true", help="disable gap re-attachment")
     parser.add_argument("--no-appearance", dest="appearance", action="store_false",
                         help="disable the clothing check (v3.0 behaviour)")
     args = parser.parse_args()
@@ -425,6 +486,8 @@ def main() -> None:
     data = json.loads(args.pose.read_text())
     src = data["source"]
     fps, count, width, height = src["fps"], src["frames"], src["width"], src["height"]
+    global BRIDGE
+    BRIDGE = not args.no_bridge
     features = appearance_features(args.source, data["frames"]) if args.appearance else None
     tr = track(data["frames"], features)
     crops = plan(tr, fps, count, width, height)
