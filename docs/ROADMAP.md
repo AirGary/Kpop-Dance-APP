@@ -1,6 +1,6 @@
 # Stage Lab 开发路线图（Fancam 阶段）
 
-更新：2026-12-09。依据：`main`、PR #38 分支 `codex/multimodel-tracking-20261202`（含 `DEVELOPMENT_BLUEPRINT.md`）、快照分支 `codex/fancam-development-snapshot`，以及 2026-12-09 在 Linux 云容器的实测。本文是执行清单；产品要求与门禁仍以 `DEVELOPMENT_BLUEPRINT.md` 为准，冲突时以蓝本为准。
+更新：2026-12-11（第一算法基础）；初版 2026-12-09。依据：`main`、PR #38 分支 `codex/multimodel-tracking-20261202`（含 `DEVELOPMENT_BLUEPRINT.md`）、快照分支 `codex/fancam-development-snapshot`，以及 2026-12-09 在 Linux 云容器的实测。本文是执行清单；产品要求与门禁仍以 `DEVELOPMENT_BLUEPRINT.md` 为准，冲突时以蓝本为准。
 
 ## 结论
 
@@ -22,7 +22,8 @@
 | 五人练习片 B 成员 r16 全片 | 技术回归通过；用户观感 75% | 178.67 秒，回退 15 段共 71.93 秒 |
 | 其余 4 人全片 | 已生成，未人工验收 | Mac 本地 |
 | Trophy 灰帽 v2 | 用户 85%，阶段性认可 | 人工锚点引导，Mac 本地 |
-| Trophy 灰帽 v3 | **未开始** | 蓝本“当前执行点” |
+| Trophy 灰帽 v3 | v3.2 已出片（尺寸 cv 0.29→0.16，模糊补边）；待 Gary 评分 | `scripts/trophy/render_v3.py`；Mac `~/Desktop` |
+| **第一算法基础（2026-12-11）** | ✅ 取景 v3.4 + 空档补接；成员 A 全景 72.7→62.5 秒、四肢出画 3 帧、抽查无错人；Gary：“非常大的改善” | 标签 `snapshot-20261211-01-fancam-v3.4-algorithm-baseline`；`docs/PROJECT_STATUS.md` |
 | 12 条视频盲测 | 未开始，素材未备 | 蓝本验收表 |
 | 阶段 2 iOS 适配 | 未开始，依赖阶段 1 | — |
 
