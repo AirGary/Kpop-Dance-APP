@@ -26,6 +26,8 @@ from pathlib import Path
 import sys
 import time
 
+import numpy as np
+
 ANCHOR_SOURCE_WIDTH = 850  # v1/v2 anchors are pixels of the 850x480 source
 BODY_AND_FEET = 23  # COCO body 17 + feet 6, first entries of COCO-WholeBody
 
@@ -56,6 +58,31 @@ def anchor_x(times: list[float], xs: list[float], t: float, scale: float) -> flo
             hi = mid
     f = (t - times[lo]) / (times[hi] - times[lo])
     return (xs[lo] + f * (xs[hi] - xs[lo])) * scale
+
+
+def load_samples(path: Path):
+    """Member boxes from `--samples-json` / export_member_samples.py: [[t, [x, y, w, h] | null], ...]."""
+    data = json.loads(path.read_text())
+    rows = [(float(t), box) for t, box in data["samples"]]
+    return [t for t, _ in rows], [box for _, box in rows]
+
+
+def sample_box(times, boxes, t: float, width: int, height: int, max_gap: float = 0.25):
+    """Member box at t in pixels (interpolated between mapped neighbours), or None when unmapped."""
+    import bisect
+    k = bisect.bisect_left(times, t)
+    lo, hi = k - 1, k if k < len(times) else None
+    near = [(abs(times[j] - t), j) for j in (lo, hi) if j is not None and 0 <= j < len(times) and boxes[j] is not None]
+    near = [(d, j) for d, j in near if d <= max_gap]
+    if not near:
+        return None
+    if len(near) == 2 and times[hi] > times[lo]:
+        f = (t - times[lo]) / (times[hi] - times[lo])
+        box = [a + f * (b - a) for a, b in zip(boxes[lo], boxes[hi])]
+    else:
+        box = boxes[min(near)[1]]
+    x, y, w, h = box
+    return [x * width, y * height, (x + w) * width, (y + h) * height]
 
 
 def iou(a, b) -> float:
@@ -114,7 +141,9 @@ def _models():
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", required=True, type=Path)
-    parser.add_argument("--anchors", required=True, type=Path)
+    source_group = parser.add_mutually_exclusive_group(required=True)
+    source_group.add_argument("--anchors", type=Path, help="manual anchor CSV (seconds,x in 850px source)")
+    source_group.add_argument("--samples", type=Path, help="tracked member boxes JSON (normalized)")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--stride", type=int, default=2, help="analyse every Nth frame (default 2 = 12 fps)")
     args = parser.parse_args()
@@ -123,7 +152,10 @@ def main() -> None:
 
     import cv2
 
-    times, xs = load_anchors(args.anchors)
+    if args.anchors:
+        times, xs = load_anchors(args.anchors)
+    else:
+        sample_times, sample_boxes = load_samples(args.samples)
     capture = cv2.VideoCapture(str(args.source))
     width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
@@ -141,14 +173,26 @@ def main() -> None:
         if index % args.stride:
             continue
         t = index / fps
-        ax = anchor_x(times, xs, t, scale)
+        guide = None
+        if args.anchors:
+            ax = anchor_x(times, xs, t, scale)
+        else:
+            guide = sample_box(sample_times, sample_boxes, t, width, height)
+            ax = None if guide is None else (guide[0] + guide[2]) / 2
         boxes = []
         for d in detector.detect(frame):
             b = d.box
             boxes.append([round(b.x * width, 1), round(b.y * height, 1),
                           round((b.x + b.width) * width, 1), round((b.y + b.height) * height, 1),
                           round(d.confidence, 3)])
-        chosen = pick([b[:4] for b in boxes], ax, width, previous)
+        if ax is None:
+            chosen = None
+        elif guide is not None:
+            # tracked box given: take the detection that overlaps it most
+            overlaps = [iou(b[:4], guide) for b in boxes]
+            chosen = int(np.argmax(overlaps)) if overlaps and max(overlaps) >= 0.3 else None
+        else:
+            chosen = pick([b[:4] for b in boxes], ax, width, previous)
         keypoints = None
         if chosen is not None:
             x0, y0, x1, y1 = boxes[chosen][:4]
@@ -156,7 +200,7 @@ def main() -> None:
             keypoints = [[round(k.x * width, 1), round(k.y * height, 1), round(k.confidence, 3)]
                          for k in pose.keypoints[:BODY_AND_FEET]]
             previous = boxes[chosen][:4]
-        frames.append({"i": index, "t": round(t, 4), "ax": round(ax, 1), "boxes": boxes,
+        frames.append({"i": index, "t": round(t, 4), "ax": None if ax is None else round(ax, 1), "boxes": boxes,
                        "pick": chosen, "pose": keypoints})
         if len(frames) % 100 == 0:
             elapsed = time.monotonic() - started
@@ -167,7 +211,8 @@ def main() -> None:
     report = {
         "schemaVersion": 1,
         "source": {"width": width, "height": height, "fps": fps, "frames": index + 1, "sha256": _sha256(args.source)},
-        "anchors": {"sha256": _sha256(args.anchors), "count": len(times), "scale": scale},
+        "anchors": ({"sha256": _sha256(args.anchors), "count": len(times), "scale": scale} if args.anchors
+                    else {"samplesSha256": _sha256(args.samples), "count": len(sample_times)}),
         "stride": args.stride,
         "keypointNames": "COCO-WholeBody first 23 (body 17 + feet 6)",
         "models": "RTMDet-m person + RTMPose-m COCO-WholeBody, CPU, hash-gated manifest",

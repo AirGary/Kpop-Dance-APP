@@ -44,6 +44,8 @@ SIZE_JUMP = 1.45          # pick rejected if its size differs from local median 
 CORRIDOR = 1.2            # candidate centre must be within this many box widths of the anchor
 OCCLUDED_DIST = 0.27      # appearance distance above which the target counts as hidden (clean p90 0.23)
 KP_CONF = 0.35            # keypoint confidence considered "visible"
+FALLBACK_GAP_S = 0.5      # target unknown for longer than this -> ease out to the full view
+FALLBACK_EASE_S = 0.35    # gaussian sigma (seconds) of the zoom-out / zoom-in transition
 MARGIN = 0.06             # fraction of crop height kept free around visible keypoints
 TORSO_IDX = (5, 6, 11, 12)
 VISIBLE_IDX = tuple(range(23))
@@ -137,7 +139,7 @@ def target_model(frames: list[dict], features) -> np.ndarray:
         if k is None or f["pose"] is None:
             continue
         b = f["boxes"][k]
-        if not b[0] <= f["ax"] <= b[2]:
+        if f["ax"] is None or not b[0] <= f["ax"] <= b[2]:
             continue
         if any(_iou(b, o) > 0.05 for j, o in enumerate(f["boxes"]) if j != k):
             continue
@@ -199,11 +201,16 @@ def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
     cx = np.full(n, np.nan)
     cy = np.full(n, np.nan)
     occluded = np.zeros(n, dtype=bool)
+    lost = np.zeros(n, dtype=bool)
     keypoints = [None] * n
     repicked = dropped = 0
     for i, f in enumerate(frames):
         boxes = [b[:4] for b in f["boxes"]]
         ref = local[i]
+        if f["ax"] is None:
+            # no identity for the target here (tracker gave no box): unknown, not just hidden
+            lost[i] = True
+            continue
 
         def bad(k):
             b = boxes[k]
@@ -243,9 +250,10 @@ def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
             cy[i] = b[1] + 0.40 * box_scale  # torso centre sits ~40% down a standing box
         if pose is not None:
             keypoints[i] = np.asarray(pose, dtype=float)
-    return {"t": t, "scale": scale, "cx": cx, "cy": cy, "keypoints": keypoints, "occluded": occluded,
+    return {"t": t, "scale": scale, "cx": cx, "cy": cy, "keypoints": keypoints, "occluded": occluded, "lost": lost,
             "stats": {"samples": n, "repicked": int(repicked), "dropped": dropped,
-                      "occluded": int(occluded.sum()), "unknown": int(np.isnan(scale).sum())}}
+                      "occluded": int(occluded.sum()), "lost": int(lost.sum()),
+                      "unknown": int(np.isnan(scale).sum())}}
 
 
 def plan(tr: dict, fps: float, frame_count: int, width: int, height: int) -> dict[str, np.ndarray]:
@@ -277,15 +285,32 @@ def plan(tr: dict, fps: float, frame_count: int, width: int, height: int) -> dic
     need = _gauss(_rolling(need, int(sample_rate * 0.4), np.max), 0.25 * sample_rate)
     crop_h = np.clip(np.maximum(crop_h, need), MIN_CROP_H, MAX_CROP_H)
 
+    # long stretches without a target identity ease out to the full frame (never guess a person)
+    full = np.zeros(len(t))
+    lost = tr.get("lost", np.zeros(len(t), dtype=bool))
+    start = None
+    for i, flag in enumerate(list(lost) + [False]):
+        if flag and start is None:
+            start = i
+        if not flag and start is not None:
+            if t[i - 1] - t[start] >= FALLBACK_GAP_S:
+                full[start:i] = 1.0
+            start = None
+    if full.any():
+        full = np.clip(_gauss(full, FALLBACK_EASE_S * sample_rate) * 2, 0, 1)  # starts easing just before
+
     frame_t = np.arange(frame_count) / fps
-    h = np.interp(frame_t, t, crop_h)
+    a = np.interp(frame_t, t, full)
+    h_track = np.interp(frame_t, t, crop_h)
+    h_full = max(height, width / ASPECT)
+    h = np.exp((1 - a) * np.log(h_track) + a * np.log(h_full))
     w = h * ASPECT
-    x = np.interp(frame_t, t, cx) - w / 2
-    y = np.interp(frame_t, t, cy) - h / 2
+    x = (1 - a) * np.interp(frame_t, t, cx) + a * (width / 2) - w / 2
+    y = (1 - a) * np.interp(frame_t, t, cy) + a * (height / 2) - h / 2
     # stay inside the source where it fits; beyond it the renderer pads with a blurred fill
     x = np.where(w <= width, np.clip(x, 0, np.maximum(width - w, 0)), (width - w) / 2)
     y = np.where(h <= height, np.clip(y, 0, np.maximum(height - h, 0)), np.clip(y, height - h, 0))
-    return {"x": x, "y": y, "w": w, "h": h, "t": frame_t}
+    return {"x": x, "y": y, "w": w, "h": h, "t": frame_t, "full": a}
 
 
 def metrics(tr: dict, crops: dict, fps: float, v2_x: np.ndarray | None, width: int, height: int) -> dict:
@@ -321,6 +346,7 @@ def metrics(tr: dict, crops: dict, fps: float, v2_x: np.ndarray | None, width: i
     s = OUT_H / crops["h"]
     for name, arr in (("x", crops["x"] + crops["w"] / 2), ("y", crops["y"] + crops["h"] / 2)):
         report[f"jitter_{name}_outputPx"] = float(np.mean(np.abs(np.diff(arr, 2)) * s[2:]))
+    report["fullViewSeconds"] = float((crops["full"] > 0.5).sum() / fps)
     report["cropHeightSourcePx"] = {"min": float(crops["h"].min()), "median": float(np.median(crops["h"])),
                                     "max": float(crops["h"].max())}
     return report
@@ -364,7 +390,16 @@ def render(source: Path, crops: dict, output: Path, audio: Path | None, start: i
         if h > frame.shape[0] + 0.5 or w > frame.shape[1] + 0.5 or x < -0.5 or y < -0.5:
             inside = cv2.warpAffine(np.full(frame.shape[:2], 255, np.uint8), matrix, (OUT_W, OUT_H),
                                     flags=cv2.INTER_LINEAR, borderValue=0)
-            fill = cv2.GaussianBlur(image, (0, 0), 25) * 0.55
+            # background: the whole frame scaled to cover 9:16, heavily blurred and dimmed
+            cover = max(OUT_W / frame.shape[1], OUT_H / frame.shape[0])
+            small = cv2.resize(frame, None, fx=cover / 4, fy=cover / 4, interpolation=cv2.INTER_AREA)
+            small = cv2.GaussianBlur(small, (0, 0), 6)
+            big = cv2.resize(small, None, fx=4, fy=4, interpolation=cv2.INTER_LINEAR)
+            oy, ox = (big.shape[0] - OUT_H) // 2, (big.shape[1] - OUT_W) // 2
+            fill = big[max(oy, 0):max(oy, 0) + OUT_H, max(ox, 0):max(ox, 0) + OUT_W]
+            if fill.shape[:2] != (OUT_H, OUT_W):
+                fill = cv2.resize(fill, (OUT_W, OUT_H))
+            fill = fill * 0.5
             alpha = (inside.astype(np.float32) / 255)[..., None]
             image = (image * alpha + fill * (1 - alpha)).astype(np.uint8)
         encoder.stdin.write(image.tobytes())
