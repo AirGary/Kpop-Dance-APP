@@ -47,6 +47,8 @@ def main():
     parser.add_argument('--offline-trajectories', action='store_true')
     parser.add_argument('--members', type=int, help='Source-configured group size')
     parser.add_argument('--absence-hold-seconds', type=float, default=.5)
+    parser.add_argument('--samples-json', type=Path,
+        help='optional new file: per-sample [time, [x, y, w, h] normalized | null] and inferred times')
     args = parser.parse_args()
     if not math.isfinite(args.absence_hold_seconds) or args.absence_hold_seconds < 0:
         parser.error('--absence-hold-seconds must be finite and nonnegative')
@@ -201,6 +203,12 @@ def main():
                                 del old[key]
                     if i % 25 == 0:
                         print(json.dumps({'phase':'mask_tracking','frames':i+1,'total':len(frames)}),flush=True)
+            if args.samples_json is not None:
+                with args.samples_json.open('x') as handle:
+                    json.dump({'member': args.member, 'sampleFps': args.sample_fps,
+                               'samples': [[t, None if box is None else [box.x, box.y, box.width, box.height]]
+                                           for t, box in samples],
+                               'inferredTimes': sorted(inferred_times)}, handle)
             rendered = render_preview(args.source,args.output,tuple(samples),
                 duration=args.duration,member_code=args.member,
                 inferred_times=inferred_times,
