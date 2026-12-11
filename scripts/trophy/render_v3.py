@@ -35,8 +35,8 @@ OUT_W, OUT_H = 720, 1280
 ASPECT = OUT_W / OUT_H
 TORSO_TO_BODY = 3.22      # median picked-box height / torso length on this video
 TARGET_FILL = 0.66        # body height (box-equivalent) as a fraction of crop height
-MIN_CROP_H = 360          # caps upscaling at 3.6x of source pixels
-MAX_CROP_H = 940          # above the 720 source height the frame is padded with a blurred fill
+MIN_CROP_H = 0.5           # x source height: caps upscaling (360px on a 720p source)
+MAX_CROP_H = 1.3           # x source height: beyond 1.0 the frame is padded with a blurred fill
 SIZE_SMOOTH_S = 1.0       # gaussian sigma (seconds) for the scale path
 SEGMENT_TO_BODY = {"torso": 3.21, "thigh": 4.59, "shin": 4.79}  # median box height / segment, this video
 CENTER_SMOOTH_S = 0.18    # gaussian sigma (seconds) for the centre path
@@ -343,7 +343,7 @@ def plan(tr: dict, fps: float, frame_count: int, width: int, height: int) -> dic
         dy = np.abs(vis[:, 1] - cy[i]).max()
         need[i] = dy * 2 / (1 - 2 * MARGIN)
     need = _gauss(_rolling(need, int(sample_rate * 0.4), np.max), 0.25 * sample_rate)
-    crop_h = np.clip(np.maximum(crop_h, need), MIN_CROP_H, MAX_CROP_H)
+    crop_h = np.clip(np.maximum(crop_h, need), MIN_CROP_H * height, MAX_CROP_H * height)
 
     # long stretches without a target identity ease out to the full frame (never guess a person)
     full = np.zeros(len(t))
