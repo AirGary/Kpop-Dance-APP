@@ -49,6 +49,11 @@ FALLBACK_EASE_S = 0.35    # gaussian sigma (seconds) of the zoom-out / zoom-in t
 BRIDGE = True             # re-attach the target inside tracker gaps (bridge_gaps)
 BRIDGE_SINGLE_S = 0.0     # one-sided (unconfirmed) following is trusted only this far into a gap
 BRIDGE_IOU = 0.3          # frame-to-frame box overlap needed to keep following a person
+REACQUIRE = False         # re-identify the target inside unbridged gaps with a ReID model (--reacquire)
+REACQUIRE_W = 0.5         # weight of the ReID distance vs. the clothing-colour distance
+REACQUIRE_PCTL = 90       # accept distance up to this percentile of the tracker's own target picks
+REACQUIRE_MARGIN = 0.1    # best candidate must beat the second-best by this much
+REACQUIRE_MIN_RUN = 8     # and stay best for this many consecutive, overlapping samples
 MARGIN = 0.06             # fraction of crop height kept free around visible keypoints
 TORSO_IDX = (5, 6, 11, 12)
 VISIBLE_IDX = tuple(range(23))
@@ -119,6 +124,87 @@ def appearance_features(source: Path, frames: list[dict]) -> dict[int, list[np.n
             boxes.append(np.concatenate(parts))
         features[index] = boxes
     return features
+
+
+def reid_features(source: Path, frames: list[dict], model_xml: Path) -> dict[int, list]:
+    """L2-normalised OpenVINO person-reidentification embedding of every detected box."""
+    import cv2
+    from openvino import Core
+    core = Core()
+    compiled = core.compile_model(core.read_model(str(model_xml)), "CPU")
+    out_key = compiled.outputs[0]
+    wanted = {f["i"]: f for f in frames}
+    capture = cv2.VideoCapture(str(source))
+    features, index = {}, -1
+    while True:
+        ok, frame = capture.read()
+        if not ok:
+            break
+        index += 1
+        if index not in wanted:
+            continue
+        h, w = frame.shape[:2]
+        vectors = []
+        for b in wanted[index]["boxes"]:
+            x0, y0, x1, y1 = (int(round(v)) for v in b[:4])
+            crop = frame[max(0, y0):min(h, y1), max(0, x0):min(w, x1)]
+            if crop.shape[0] < 32 or crop.shape[1] < 16:
+                vectors.append(None)
+                continue
+            v = compiled([cv2.resize(crop, (128, 256)).transpose(2, 0, 1)[None].astype(np.float32)])[out_key].reshape(-1)
+            vectors.append(v / np.linalg.norm(v))
+        features[index] = vectors
+    return features
+
+
+def reacquire_gaps(frames: list[dict], features, model, reid, skip: dict) -> dict[int, int]:
+    """Re-identify the target inside tracker gaps that bridging could not fill.
+
+    Distance = REACQUIRE_W * ReID cosine distance + (1 - REACQUIRE_W) * clothing distance,
+    both against the target's own clean picks. A box is accepted only when it is close
+    (within the REACQUIRE_PCTL percentile of the tracker's picks), clearly better than
+    every other box (REACQUIRE_MARGIN), and keeps being the best, frame-to-frame
+    overlapping box for REACQUIRE_MIN_RUN samples. Returns {sample index: box index}.
+    """
+    clean = []
+    for f in frames:
+        k = f["pick"]
+        if k is None or f["pose"] is None or f["ax"] is None:
+            continue
+        b = f["boxes"][k]
+        if not b[0] <= f["ax"] <= b[2] or any(_iou(b, o) > 0.05 for j, o in enumerate(f["boxes"]) if j != k):
+            continue
+        if reid[f["i"]][k] is not None:
+            clean.append(reid[f["i"]][k])
+    target = np.mean(clean, axis=0)
+    target /= np.linalg.norm(target)
+
+    def dist(i, k):
+        v = reid[frames[i]["i"]][k]
+        r = 1 - float(v @ target) if v is not None else 1.0
+        return REACQUIRE_W * r + (1 - REACQUIRE_W) * _bhattacharyya(features[frames[i]["i"]][k], model)
+
+    own = [dist(i, f["pick"]) for i, f in enumerate(frames) if f["pick"] is not None and f["ax"] is not None]
+    limit = float(np.percentile(own, REACQUIRE_PCTL))
+    confident = {}
+    for i, f in enumerate(frames):
+        d = sorted((dist(i, k), k) for k in range(len(f["boxes"])))
+        if d and d[0][0] <= limit and (len(d) < 2 or d[1][0] - d[0][0] >= REACQUIRE_MARGIN):
+            confident[i] = d[0][1]
+    found, n, i = {}, len(frames), 0
+    while i < n:
+        if i not in confident:
+            i += 1
+            continue
+        run, j = [i], i + 1
+        while j in confident and _iou(frames[j - 1]["boxes"][confident[j - 1]][:4],
+                                      frames[j]["boxes"][confident[j]][:4]) >= BRIDGE_IOU:
+            run.append(j)
+            j += 1
+        if len(run) >= REACQUIRE_MIN_RUN:
+            found.update({r: confident[r] for r in run if frames[r]["ax"] is None and r not in skip})
+        i = j
+    return found
 
 
 def _iou(a, b) -> float:
@@ -233,7 +319,7 @@ def bridge_gaps(frames: list[dict], features=None, model=None) -> dict[int, int]
     return filled
 
 
-def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
+def track(frames: list[dict], features=None, reid=None) -> dict[str, np.ndarray]:
     """Per sampled frame: body scale S, torso centre (x, y), keypoints; NaN when unknown.
 
     The pick stays the anchor-based one (clothing colour alone cannot tell the several
@@ -253,6 +339,8 @@ def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
     local = _rolling(box_h, int(sample_rate * 1.5), np.median)
     model = target_model(frames, features) if features is not None else None
     bridged = bridge_gaps(frames, features, model) if BRIDGE else {}
+    reacquired = reacquire_gaps(frames, features, model, reid, bridged) if REACQUIRE and reid is not None else {}
+    bridged = {**bridged, **reacquired}
 
     scale = np.full(n, np.nan)
     cx = np.full(n, np.nan)
@@ -312,7 +400,8 @@ def track(frames: list[dict], features=None) -> dict[str, np.ndarray]:
             keypoints[i] = np.asarray(pose, dtype=float)
     return {"t": t, "scale": scale, "cx": cx, "cy": cy, "keypoints": keypoints, "occluded": occluded, "lost": lost,
             "stats": {"samples": n, "repicked": int(repicked), "dropped": dropped,
-                      "occluded": int(occluded.sum()), "lost": int(lost.sum()), "bridged": len(bridged),
+                      "occluded": int(occluded.sum()), "lost": int(lost.sum()), "bridged": len(bridged) - len(reacquired),
+                      "reacquired": len(reacquired),
                       "unknown": int(np.isnan(scale).sum())}}
 
 
@@ -479,6 +568,10 @@ def main() -> None:
     parser.add_argument("--start", type=float, default=0.0)
     parser.add_argument("--end", type=float)
     parser.add_argument("--no-bridge", action="store_true", help="disable gap re-attachment")
+    parser.add_argument("--reacquire", action="store_true",
+                        help="re-identify the target in remaining gaps with the OpenVINO ReID model")
+    parser.add_argument("--reid-model", type=Path,
+                        default=Path(__file__).resolve().parents[2] / ".local-ai/models/person-reidentification-retail-0277.xml")
     parser.add_argument("--no-appearance", dest="appearance", action="store_false",
                         help="disable the clothing check (v3.0 behaviour)")
     args = parser.parse_args()
@@ -486,10 +579,12 @@ def main() -> None:
     data = json.loads(args.pose.read_text())
     src = data["source"]
     fps, count, width, height = src["fps"], src["frames"], src["width"], src["height"]
-    global BRIDGE
+    global BRIDGE, REACQUIRE
     BRIDGE = not args.no_bridge
+    REACQUIRE = args.reacquire and args.appearance
     features = appearance_features(args.source, data["frames"]) if args.appearance else None
-    tr = track(data["frames"], features)
+    reid = reid_features(args.source, data["frames"], args.reid_model) if REACQUIRE else None
+    tr = track(data["frames"], features, reid)
     crops = plan(tr, fps, count, width, height)
     v2 = v2_path(args.anchors, fps, count, data["anchors"]["scale"], width) if args.anchors else None
     report = {"track": tr["stats"], **metrics(tr, crops, fps, v2, width, height),
