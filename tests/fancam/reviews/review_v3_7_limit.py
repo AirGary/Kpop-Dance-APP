@@ -19,9 +19,9 @@ What it does
   (no flag)  writes fancam-v3.7-limit-review-20261218.json from the verdicts hardcoded below.
 
 Usage
-  python tests/multimodel_acceptance/review_v3_7_limit.py --render [--cache-dir <appearance/ReID pickles>]
-  python tests/multimodel_acceptance/review_v3_7_limit.py --zoom A:205,378,742,1215   # close-ups
-  python tests/multimodel_acceptance/review_v3_7_limit.py
+  python tests/fancam/reviews/review_v3_7_limit.py --render [--cache-dir <appearance/ReID pickles>]
+  python tests/fancam/reviews/review_v3_7_limit.py --zoom A:205,378,742,1215   # close-ups
+  python tests/fancam/reviews/review_v3_7_limit.py
 """
 import argparse
 import hashlib
@@ -34,7 +34,7 @@ import sys
 import cv2
 import numpy as np
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 HERE = os.path.dirname(os.path.abspath(__file__))
 VIDEO_SHA = "f2aa1bc6cc5fade80c848db38b83e862c4c5c25dd7dfef722e97294dd29aa12c"
 EXCL36 = os.path.join(ROOT, "fancam-tests/exclusivity-full-v3.6-20261217.json")
@@ -179,7 +179,7 @@ def hidden_reacquired(poses, cache_dir):
     """Replay render_v3.reacquire_gaps for A/B/C with all-member exclusion; return reacquired samples that are
     not in gapDecisions because hidden() marks them occluded (clothing > OCCLUDED_DIST; framing then follows
     the box centre). {member: {"limit", "hidden": [(sample, box, clothing distance)]}}"""
-    rv = _load(os.path.join(ROOT, "scripts/trophy/render_v3.py"), "rv37_ro")
+    rv = _load(os.path.join(ROOT, "scripts/fancam/render_v3.py"), "rv37_ro")
     first = poses["A"]
     key = VIDEO_SHA[:16] + "-" + hashlib.sha256(
         json.dumps([[f["i"], f["boxes"]] for f in first]).encode()).hexdigest()[:16]

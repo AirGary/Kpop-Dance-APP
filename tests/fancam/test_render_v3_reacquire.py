@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("render_v3_t", ROOT / "scripts/trophy/render_v3.py")
+spec = importlib.util.spec_from_file_location("render_v3_t", ROOT / "scripts/fancam/render_v3.py")
 rv = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rv)
 

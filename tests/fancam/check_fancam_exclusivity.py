@@ -22,7 +22,7 @@ The replayed selection is cross-checked against each member's render report
 conflict and replay consistent, 1 = conflicts found, 2 = replay inconsistent/input error.
 
 Usage
-  python tests/multimodel_acceptance/check_fancam_exclusivity.py --mode full \
+  python tests/fancam/check_fancam_exclusivity.py --mode full \
       --source videoplayback.mp4 --member A=fancam-tests/member1-A-pose.json \
       --report A=fancam-tests/member-A-v3.5-report.json ... --output out.json
 """
@@ -39,7 +39,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-RENDER_V3 = ROOT / "scripts/trophy/render_v3.py"
+RENDER_V3 = ROOT / "scripts/fancam/render_v3.py"
 
 
 def load_render_v3():

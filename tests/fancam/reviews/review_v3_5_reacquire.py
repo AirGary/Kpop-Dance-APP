@@ -8,8 +8,8 @@ reviewer in VERDICTS below after looking at the sheets; the script then writes
 the result JSON with per-run verdicts and totals.
 
 Usage:
-  python tests/multimodel_acceptance/review_v3_5_reacquire.py --render   # sheets + JSON
-  python tests/multimodel_acceptance/review_v3_5_reacquire.py            # JSON only
+  python tests/fancam/reviews/review_v3_5_reacquire.py --render   # sheets + JSON
+  python tests/fancam/reviews/review_v3_5_reacquire.py            # JSON only
 """
 import argparse
 import hashlib
@@ -21,7 +21,7 @@ import sys
 import cv2
 import numpy as np
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 VIDEO = os.path.join(ROOT, "fancam-tests/videoplayback.mp4")
 VIDEO_SHA = "f2aa1bc6cc5fade80c848db38b83e862c4c5c25dd7dfef722e97294dd29aa12c"
 EXCL = os.path.join(ROOT, "fancam-tests/exclusivity-full-20261217.json")
@@ -31,7 +31,7 @@ POSE = {
     "C": "fancam-tests/member-C-pose.json",
 }
 SHEET_DIR = os.path.join(ROOT, "fancam-tests/review-v3.5-20261217")
-OUT = os.path.join(ROOT, "tests/multimodel_acceptance/fancam-v3.5-reacquire-review-20261217.json")
+OUT = os.path.join(ROOT, "tests/fancam/reviews/fancam-v3.5-reacquire-review-20261217.json")
 
 TILE_W, TILE_H = 240, 400
 REF_W, REF_H = 160, 266

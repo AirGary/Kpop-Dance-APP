@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('extract', ROOT / 'scripts/trophy/extract_target_pose.py')
+spec = importlib.util.spec_from_file_location('extract', ROOT / 'scripts/fancam/extract_target_pose.py')
 extract = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(extract)
 

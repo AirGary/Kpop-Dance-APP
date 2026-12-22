@@ -4,7 +4,7 @@
 Inputs (read-only):
   fancam-tests/exclusivity-full-20261217.json        v3.5 gap decisions (renderV3 83beabb0...)
   fancam-tests/exclusivity-full-v3.6-20261217.json   v3.6 gap decisions (renderV3 70f7acfd...)
-  tests/multimodel_acceptance/fancam-v3.5-reacquire-review-20261217.json   v3.5 visual verdicts
+  tests/fancam/reviews/fancam-v3.5-reacquire-review-20261217.json   v3.5 visual verdicts
 
 What it does
   1. diff v3.5 -> v3.6 gap decisions per member (removed / added / box or source changed);
@@ -21,9 +21,9 @@ What it does
 Verdicts below were entered after looking at the rendered pages.
 
 Usage
-  python tests/multimodel_acceptance/review_v3_6_fix.py --render
-  python tests/multimodel_acceptance/review_v3_6_fix.py --zoom-a --v35-source <render_v3 at 159981d> --cache-dir <dir>
-  python tests/multimodel_acceptance/review_v3_6_fix.py           # JSON only
+  python tests/fancam/reviews/review_v3_6_fix.py --render
+  python tests/fancam/reviews/review_v3_6_fix.py --zoom-a --v35-source <render_v3 at 159981d> --cache-dir <dir>
+  python tests/fancam/reviews/review_v3_6_fix.py           # JSON only
 """
 import argparse
 import hashlib
@@ -37,7 +37,7 @@ import sys
 import cv2
 import numpy as np
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 HERE = os.path.dirname(os.path.abspath(__file__))
 VIDEO = os.path.join(ROOT, "fancam-tests/videoplayback.mp4")
 VIDEO_SHA = "f2aa1bc6cc5fade80c848db38b83e862c4c5c25dd7dfef722e97294dd29aa12c"
@@ -225,7 +225,7 @@ def render(new, groups, v35):
 def zoom_a(new, old, v35_source, cache_dir, s0=706, s1=747, x0c=0, x1c=1700):
     """A s706-747: all detections grey, frozen picks A yellow / B blue / C green, v3.6 decision box red,
     planned v3.6 crop magenta (thick), v3.5 crop white (thin)."""
-    rv6 = _load(os.path.join(ROOT, "scripts/trophy/render_v3.py"), "rv36_ro")
+    rv6 = _load(os.path.join(ROOT, "scripts/fancam/render_v3.py"), "rv36_ro")
     rv5 = _load(v35_source, "rv35_ro")
     poses = {k: json.load(open(os.path.join(ROOT, v)))["frames"] for k, v in POSE.items()}
     first = poses["A"]

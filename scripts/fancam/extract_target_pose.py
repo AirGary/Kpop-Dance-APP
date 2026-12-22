@@ -8,7 +8,7 @@ small JSON: all person boxes per sampled frame (so the pick can be redone
 elsewhere) plus 23 body+foot keypoints of the picked person.
 
 Usage (repository root, Mac):
-  PYTHONPATH=backend/workers/analysis .local-ai/venv/bin/python scripts/trophy/extract_target_pose.py \
+  PYTHONPATH=backend/workers/analysis .local-ai/venv/bin/python scripts/fancam/extract_target_pose.py \
       --source <Trophy 1276x720 video> --anchors <Trophy-gray-cap-solo-v2-anchors.csv> \
       --output trophy-gray-cap-pose.json
 
