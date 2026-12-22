@@ -1,5 +1,16 @@
 # Stage Lab 项目状态
 
+## 2026-12-22 直拍 v3.8（取景质量，路线图第 2 项）：代码完成，待 Mac 出片
+
+用户指示“iOS 适配先搁置，先修改镜头直拍算法”。状态：Implemented、单元测试通过（云端），未在真实视频上运行，未经用户看片。改动只在 `scripts/fancam/render_v3.py`：
+
+- 跟拍时不再出现模糊上下边：裁切高度上限从源高的 1.3 倍改为 1.0 倍（`--allow-pad` 恢复旧行为）。关键点包含改为按上下范围平移中心，而不是对称放大，因此举手、抬腿时少放大。报告新增 `paddedFollowingFrames`。
+- 混合框定中心：补接或找回的框若比目标平常宽 1.35 倍以上（判为目标加旁人），中心改用前后目标轨迹插值，并限制在框内。报告新增 `mixedCentred`。
+- 补接也做跨成员排除：`bridge_gaps` 不再填入其他成员冻结跟踪已占用的框（需 `--exclude-pose`）。报告新增 `bridgeClaimedRejected`。
+- 云端 `verify-fancam.sh`：worker 477 passed 1 skipped；fancam 26 passed（新增 7 项 `tests/fancam/test_render_v3_framing.py`）；tracking、acceptance OK。
+
+下一步：Mac 上用 v3.7 同样参数加 `--exclude-pose` 渲染 A、B、C，比较 `paddedFollowingFrames`、四肢出画帧、全景秒数与 v3.7；对 `mixedCentred` 样本抽图核对中心是否落在目标身上；独立身份验收后给用户看片。
+
 ## 2026-12-18 直拍 v3.7：找回阈值改为按“最近的其他人”计算，加入 D/E 身份种子
 
 用户先要求分析 C 在副歌退回全景的原因，然后授权“先改阈值规则，再给 D、E 生成身份种子”，并渲染 v3.7 和派独立验收。状态：Implemented、Locally Verified（独立身份验收通过，0 错人）、Committed（2026-12-22 按用户要求提交并推送到 GitHub 分支 codex/multimodel-tracking-20261202；视频、pose 等产物在未跟踪的 `fancam-tests/`，不入库）；未经用户看片。v3.4 仍是已提交的第一算法基础。

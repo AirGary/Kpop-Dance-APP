@@ -36,7 +36,7 @@ ASPECT = OUT_W / OUT_H
 TORSO_TO_BODY = 3.22      # median picked-box height / torso length on this video
 TARGET_FILL = 0.66        # body height (box-equivalent) as a fraction of crop height
 MIN_CROP_H = 0.5           # x source height: caps upscaling (360px on a 720p source)
-MAX_CROP_H = 1.3           # x source height: beyond 1.0 the frame is padded with a blurred fill
+MAX_CROP_H = 1.0          # x source height while following: 1.0 = never pad with a blurred fill (v3.2-v3.7: 1.3, --allow-pad)
 SIZE_SMOOTH_S = 1.0       # gaussian sigma (seconds) for the scale path
 SEGMENT_TO_BODY = {"torso": 3.21, "thigh": 4.59, "shin": 4.79}  # median box height / segment, this video
 CENTER_SMOOTH_S = 0.18    # gaussian sigma (seconds) for the centre path
@@ -59,6 +59,7 @@ REACQUIRE_MAX_DIST = 0.30 # absolute ceiling on that distance (practice video: o
 NEG_CONTAIN = 0.3         # a box sharing this much of its own or the pick's area may be the target itself
 CLAIM_IOU = 0.6           # a box this close to another member's frozen pick counts as that member's
 MARGIN = 0.06             # fraction of crop height kept free around visible keypoints
+MIXED_W = 1.35            # a box this much wider than the target's usual width holds more than one person
 TORSO_IDX = (5, 6, 11, 12)
 VISIBLE_IDX = tuple(range(23))
 
@@ -319,15 +320,18 @@ def _body_height(pose):
     return float(np.median(estimates)) if len(estimates) >= 2 else None
 
 
-def bridge_gaps(frames: list[dict], features=None, model=None) -> dict[int, int]:
+def bridge_gaps(frames: list[dict], features=None, model=None, claimed=None, info=None) -> dict[int, int]:
     """Re-attach the target inside stretches where the tracker gave no identity (B line).
 
     For each gap, follow the person frame to frame (box overlap) forwards from the last
     confirmed box and backwards from the next confirmed box. A gap frame is filled only
     when both directions land on the same detection, or when a single direction reaches it
     and the clothing matches the target model. Everything else stays unknown (full view).
-    Returns {sample index: box index}.
+    A box another member's frozen tracker pick holds (claimed) is never filled in.
+    Returns {sample index: box index}; `info` (a dict) receives the claimed rejections.
     """
+    claimed = claimed or {}
+    rejected = 0
     n = len(frames)
     known = [f["ax"] is not None and f["pick"] is not None for f in frames]
 
@@ -363,12 +367,18 @@ def bridge_gaps(frames: list[dict], features=None, model=None) -> dict[int, int]
         bwd = chain(frames[end]["boxes"][frames[end]["pick"]][:4], range(end - 1, start - 1, -1)) if end < n else {}
         for j in range(start, end):
             a, b = fwd.get(j), bwd.get(j)
+            held = claimed.get(j, ())
+            if (a is not None and a in held) or (b is not None and b in held):
+                rejected += 1
+                continue
             if a is not None and a == b and matches(j, a):
                 filled[j] = a
             elif a is not None and b is None and matches(j, a) and frames[j]["t"] - frames[start]["t"] <= BRIDGE_SINGLE_S:
                 filled[j] = a
             elif b is not None and a is None and matches(j, b) and frames[end - 1]["t"] - frames[j]["t"] <= BRIDGE_SINGLE_S:
                 filled[j] = b
+    if info is not None:
+        info["bridgeClaimedRejected"] = rejected
     return filled
 
 
@@ -390,9 +400,20 @@ def track(frames: list[dict], features=None, reid=None, claimed=None) -> dict[st
             box_h[i] = b[3] - b[1]
     sample_rate = 1 / np.median(np.diff(t))
     local = _rolling(box_h, int(sample_rate * 1.5), np.median)
+    # the target's usual box width, from picks no one else overlaps (a merged box is wider)
+    solo_w = np.full(n, np.nan)
+    for i, f in enumerate(frames):
+        if f["pick"] is not None and f["ax"] is not None:
+            b = f["boxes"][f["pick"]]
+            if not any(_iou(b, o) > 0.05 for j, o in enumerate(f["boxes"]) if j != f["pick"]):
+                solo_w[i] = b[2] - b[0]
+    usual_w = _rolling(solo_w, int(sample_rate * 3), np.median)
+    if np.isfinite(solo_w).any():
+        usual_w = np.where(np.isfinite(usual_w), usual_w, np.nanmedian(solo_w))
+    mixed_bounds: dict[int, tuple[float, float]] = {}
     model = target_model(frames, features) if features is not None else None
-    bridged = bridge_gaps(frames, features, model) if BRIDGE else {}
     limit_info = {}
+    bridged = bridge_gaps(frames, features, model, claimed, limit_info) if BRIDGE else {}
     reacquired = (reacquire_gaps(frames, features, model, reid, bridged, claimed, limit_info)
                   if REACQUIRE and reid is not None else {})
     bridged = {**bridged, **reacquired}
@@ -458,15 +479,27 @@ def track(frames: list[dict], features=None, reid=None, claimed=None) -> dict[st
             scale[i] = box_scale
             cx[i] = (b[0] + b[2]) / 2
             cy[i] = b[1] + 0.40 * box_scale  # torso centre sits ~40% down a standing box
+            uw = usual_w[i]
+            if pose is None and np.isfinite(uw) and b[2] - b[0] > MIXED_W * uw:
+                # one box around the target and a neighbour: its centre is between the two.
+                # Centre on the target's path instead, kept inside the box (resolved below).
+                mixed_bounds[i] = (b[0] + uw / 2, b[2] - uw / 2)
+                cx[i] = np.nan
         if pose is not None:
             keypoints[i] = np.asarray(pose, dtype=float)
+    if mixed_bounds:
+        ok = np.isfinite(cx)
+        for i, (lo, hi) in mixed_bounds.items():
+            path = np.interp(t[i], t[ok], cx[ok]) if ok.any() else (lo + hi) / 2
+            cx[i] = float(np.clip(path, lo, hi))
     return {"t": t, "scale": scale, "cx": cx, "cy": cy, "keypoints": keypoints, "occluded": occluded, "lost": lost,
             "stats": {"samples": n, "repicked": int(repicked), "dropped": dropped,
                       "occluded": int(occluded.sum()), "lost": int(lost.sum()), "bridged": len(bridged) - len(reacquired),
                       "reacquired": len(reacquired), "gapRejected": gap_rejected,
-                      "unknown": int(np.isnan(scale).sum()),
+                      "unknown": int(np.isnan(scale).sum()), "mixedCentred": len(mixed_bounds),
+                      "bridgeClaimedRejected": limit_info.get("bridgeClaimedRejected", 0),
                       **({"reacquireLimit": round(limit_info["limit"], 4), "reacquireNegLow": round(limit_info["negLow"], 4)}
-                         if limit_info else {})}}
+                         if "limit" in limit_info else {})}}
 
 
 def plan(tr: dict, fps: float, frame_count: int, width: int, height: int) -> dict[str, np.ndarray]:
@@ -483,8 +516,13 @@ def plan(tr: dict, fps: float, frame_count: int, width: int, height: int) -> dic
     # place the torso centre ~0.41 down the crop (body occupies TARGET_FILL, centred)
     cy = cy_torso + (0.5 - 0.41) * crop_h
 
-    # grow crop so visible keypoints keep a margin
-    need = np.zeros_like(crop_h)
+    # grow the crop so the vertical extent of the visible keypoints (head, raised hands,
+    # feet) keeps a margin, then slide the centre so that extent sits inside it. Sideways
+    # arms are ignored: growing for them would change the size.
+    n = len(t)
+    need = np.zeros(n)
+    top = np.full(n, np.nan)
+    bottom = np.full(n, np.nan)
     for i, kp in enumerate(tr["keypoints"]):
         if kp is None:
             continue
@@ -492,11 +530,22 @@ def plan(tr: dict, fps: float, frame_count: int, width: int, height: int) -> dic
         vis = vis[vis[:, 2] >= KP_CONF]
         if not len(vis):
             continue
-        # vertical only (head, raised hands, feet): growing for sideways arms would change the size
-        dy = np.abs(vis[:, 1] - cy[i]).max()
-        need[i] = dy * 2 / (1 - 2 * MARGIN)
+        top[i], bottom[i] = vis[:, 1].min(), vis[:, 1].max()
+        need[i] = (bottom[i] - top[i]) / (1 - 2 * MARGIN)
     need = _gauss(_rolling(need, int(sample_rate * 0.4), np.max), 0.25 * sample_rate)
     crop_h = np.clip(np.maximum(crop_h, need), MIN_CROP_H * height, MAX_CROP_H * height)
+    # allowed centre range: cy - h/2 <= top - margin and cy + h/2 >= bottom + margin
+    hi = top - MARGIN * crop_h + crop_h / 2
+    lo = bottom + MARGIN * crop_h - crop_h / 2
+    half = int(sample_rate * 0.4)
+    lo = _rolling(lo, half, np.max)
+    hi = _rolling(hi, half, np.min)
+    shift = np.zeros(n)
+    for i in range(n):
+        if np.isfinite(lo[i]) and np.isfinite(hi[i]):
+            target = cy[i] if lo[i] <= hi[i] else (lo[i] + hi[i]) / 2
+            shift[i] = float(np.clip(target, min(lo[i], hi[i]), max(lo[i], hi[i]))) - cy[i]
+    cy = cy + _gauss(shift, CENTER_SMOOTH_S * sample_rate)
 
     # long stretches without a target identity ease out to the full frame (never guess a person)
     full = np.zeros(len(t))
@@ -560,6 +609,9 @@ def metrics(tr: dict, crops: dict, fps: float, v2_x: np.ndarray | None, width: i
     for name, arr in (("x", crops["x"] + crops["w"] / 2), ("y", crops["y"] + crops["h"] / 2)):
         report[f"jitter_{name}_outputPx"] = float(np.mean(np.abs(np.diff(arr, 2)) * s[2:]))
     report["fullViewSeconds"] = float((crops["full"] > 0.5).sum() / fps)
+    following = crops["full"] < 0.5
+    padded = following & ((crops["h"] > height + 0.5) | (crops["w"] > width + 0.5) | (crops["y"] < -0.5) | (crops["x"] < -0.5))
+    report["paddedFollowingFrames"] = int(padded.sum())
     report["cropHeightSourcePx"] = {"min": float(crops["h"].min()), "median": float(np.median(crops["h"])),
                                     "max": float(crops["h"].max())}
     return report
@@ -639,6 +691,8 @@ def main() -> None:
     parser.add_argument("--exclude-pose", type=Path, action="append", default=[],
                         help="another member's pose JSON (same detections); reacquire never takes the boxes "
                              "its frozen tracker picks hold. Repeat for every other member")
+    parser.add_argument("--allow-pad", action="store_true",
+                        help="v3.2-v3.7 behaviour: let a close dancer's crop exceed the source height (blurred fill)")
     parser.add_argument("--no-appearance", dest="appearance", action="store_false",
                         help="disable the clothing check (v3.0 behaviour)")
     args = parser.parse_args()
@@ -646,7 +700,9 @@ def main() -> None:
     data = json.loads(args.pose.read_text())
     src = data["source"]
     fps, count, width, height = src["fps"], src["frames"], src["width"], src["height"]
-    global BRIDGE, REACQUIRE
+    global BRIDGE, REACQUIRE, MAX_CROP_H
+    if args.allow_pad:
+        MAX_CROP_H = 1.3
     BRIDGE = not args.no_bridge
     REACQUIRE = args.reacquire and args.appearance
     features = appearance_features(args.source, data["frames"]) if args.appearance else None
