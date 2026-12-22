@@ -2,11 +2,11 @@
 
 面向 K-pop 翻跳学习者的 iPhone 练习 App，当前重点是多人舞蹈跟踪和单人直拍（fancam）渲染。2026-12-08 从 Codex 迁移到 Claude。
 
-当前进度：用户对《82MAJOR Trophy》灰帽舞者 v2 评价“85%通过”，要求保持主体大小、抑制镜头晃动并保留每个动作。v3 尚未生成。目标、状态和下一步以 `docs/PROJECT_STATUS.md`、`DEVELOPMENT_BLUEPRINT.md` 为准。
+当前进度：用户对《82MAJOR Trophy》灰帽舞者 v2 评价“85%通过”，要求保持主体大小、抑制镜头晃动并保留每个动作；Trophy v3 尚未生成。练习室视频上 render_v3 v3.4 是第一算法基础；v3.5（ReID 重新找回）因 A 71.37–72.37 秒错人未通过；修复版 v3.6 独立身份验收通过（0 错人）；v3.7 放宽找回上限并加入 D/E 身份种子，C 全景 71.7→60.3 秒，独立验收 0 错人；v3.6/v3.7 已于 2026-12-22 按用户要求提交，12-22 已推送到 GitHub 分支 codex/multimodel-tracking-20261202，仍待用户看片验收。目标、状态和下一步以 `docs/PROJECT_STATUS.md`、`DEVELOPMENT_BLUEPRINT.md` 为准。
 
 ## 接手时先读
 
-1. `docs/PROJECT_STATUS.md`：项目状态，最新一节是当前进度（已更新到 2026-12-08）。
+1. `docs/PROJECT_STATUS.md`：项目状态，最新一节是当前进度。`docs/archive/` 是 2026-12-22 移出的旧记录，只在需要历史细节时查，接手不必读。
 2. `DEVELOPMENT_BLUEPRINT.md`：最高开发蓝本，路线变更直接改这里。
 3. `docs/coordination/REGISTRY.md`：各工作组的职责和历史交接记录。
 5. 本机 `codex-history/INDEX.md`：需要旧对话细节时按标题查；它不是仓库状态来源。
