@@ -6,7 +6,7 @@
 
 ## 接手时先读
 
-1. `docs/PROJECT_STATUS.md`：项目状态，最新一节是当前进度（已更新到 2026-12-08）。
+1. `docs/PROJECT_STATUS.md`：项目状态，最新一节是当前进度。`docs/archive/` 是 2026-12-22 移出的旧记录，只在需要历史细节时查，接手不必读。
 2. `DEVELOPMENT_BLUEPRINT.md`：最高开发蓝本，路线变更直接改这里。
 3. `docs/coordination/REGISTRY.md`：各工作组的职责和历史交接记录。
 5. 本机 `codex-history/INDEX.md`：需要旧对话细节时按标题查；它不是仓库状态来源。
