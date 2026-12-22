@@ -4,9 +4,9 @@
 
 ## 第十五轮：直拍 v3.5 跨成员排他检查（2026-12-17 JST）
 
-- 被审：`scripts/trophy/render_v3.py`（159981d，标签 `snapshot-20261217-01-fancam-v3.5-reacquire-wip`），A/B/C 的 v3.5 报告（2026-12-14）。未修改被审代码。
-- 新增 `tests/multimodel_acceptance/check_fancam_exclusivity.py` 与 `test_fancam_exclusivity.py`。脚本重放 render_v3 的逐样本选框（与报告统计不一致则退出码 2），报告同框或 IoU ≥ 0.6 的跨成员冲突、重新选框明细、找回片段时间表。
-- `pytest -q tests/multimodel_acceptance/test_fancam_exclusivity.py`：6 passed，退出码 0。
+- 被审：`scripts/fancam/render_v3.py`（159981d，标签 `snapshot-20261217-01-fancam-v3.5-reacquire-wip`），A/B/C 的 v3.5 报告（2026-12-14）。未修改被审代码。
+- 新增 `tests/fancam/check_fancam_exclusivity.py` 与 `test_fancam_exclusivity.py`。脚本重放 render_v3 的逐样本选框（与报告统计不一致则退出码 2），报告同框或 IoU ≥ 0.6 的跨成员冲突、重新选框明细、找回片段时间表。
+- `pytest -q tests/fancam/test_fancam_exclusivity.py`：6 passed，退出码 0。
 - tracker 模式（`--mode tracker`，A=member1-A-pose.json、B、C 的 pose）：冲突 0，退出码 0；三人 pose 检测框完全一致（1785 样本）。结果 `fancam-tests/exclusivity-tracker-20261217.json`（未跟踪）。
 - full 模式（源片 fancam-tests/videoplayback.mp4，哈希一致；缓存在会话 scratchpad）：重放统计与 A/B/C v3.5 报告完全一致；冲突 5（均为 A 找回 vs C 跟踪，同框，71.37–72.37 秒），重新选框 9（全为 A 的找回样本 713–723，改选框与原框 IoU 0–0.24），退出码 1，real 142.46 s。输出含逐样本 `gapDecisions`（A 396、B 328、C 188 个补接/找回样本）。
 - 结论：v3.5 找回存在已证实的跨成员冲突，未通过阶段 1。
@@ -27,4 +27,4 @@
 - 冲突：37.8 秒 A/D 合框（A 在 D 后）；39.6 秒 A 补接框实为 D（v3.6 已存在）；70.3、124.0、127.3–127.6 秒 B/C 正确，D 补接错。
 - 报告核对：重新选框 0；B 遮挡数 61→64 是 3 个衣服判为遮挡的新找回样本（s465、s1749、s1750），另行看过，均为 B。
 - 代码审查：中——上限只用不重叠的其他人框测量，合框情况没被衡量，是混合框的来源；低——C 上限下有 0.15% 其他人框；排除仍只用跟踪框；遮挡样本不进 `gapDecisions`。
-- 产物：`tests/multimodel_acceptance/review_v3_7_limit.py`、`fancam-v3.7-limit-review-20261218.json`、`fancam-tests/review-v3.7-20261218/`（41 页）。总控复看冲突页与 C s873 页，结论一致。
+- 产物：`tests/fancam/reviews/review_v3_7_limit.py`、`fancam-v3.7-limit-review-20261218.json`、`fancam-tests/review-v3.7-20261218/`（41 页）。总控复看冲突页与 C s873 页，结论一致。

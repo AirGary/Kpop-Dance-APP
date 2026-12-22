@@ -25,7 +25,7 @@
 - 原有补段决定没有改动或删除，只有新增；重新选框 0。
 - 单元测试：`test_render_v3_reacquire.py` 8 项 + `test_fancam_exclusivity.py` 6 项，共 14 项通过；两种变异（不减间隔、重叠框算作他人）各被一项测试抓到。`tests/multimodel_render` 另有 4 项旧测试失败，原因是读取 `~/Downloads/videoplayback.mp4` 被 macOS 拒绝（Operation not permitted），与本次改动无关。
 - 五人互斥检查（`exclusivity-full-v3.7-20261218.json`）：重放与报告一致，**冲突 12，退出码 1**，全部是 A/B/C 与 D 之间。独立验收逐一判定：37.8 秒（A/D 找回）是 A 站在 D 后面的合框；39.6 秒 A 的补接框实际是 D（v3.6 已存在，非本次引入，记入已知问题）；70.3、124.0、127.3–127.6 秒是 B/C 正确、D 的补接错。
-- 独立验收（新代理）：170 个新增样本全部看过，**错人 0、未查看 0**，混合 25 个（A 3、B 1、C 21，主要是 C 87.4–88.5 秒在 A 身后的 12 个）。结果见 `tests/multimodel_acceptance/fancam-v3.7-limit-review-20261218.json`，图片在 `fancam-tests/review-v3.7-20261218/`。总控复看了冲突页和 C 87.4 秒页，结论一致。
+- 独立验收（新代理）：170 个新增样本全部看过，**错人 0、未查看 0**，混合 25 个（A 3、B 1、C 21，主要是 C 87.4–88.5 秒在 A 身后的 12 个）。结果见 `tests/fancam/reviews/fancam-v3.7-limit-review-20261218.json`，图片在 `fancam-tests/review-v3.7-20261218/`。总控复看了冲突页和 C 87.4 秒页，结论一致。
 - 成片 `fancam-tests/member-{A,B,C}-v3.7.mp4`：720×1280、10709 帧。
 
 ### 剩余风险
@@ -43,7 +43,7 @@
 
 ## 2026-12-17 直拍 v3.6：修复找回错人，独立身份验收通过
 
-用户授权按三点修复 v3.5 找回逻辑。状态：Implemented、Locally Verified（独立身份验收通过）；`scripts/trophy/render_v3.py` 修改已随 v3.7 于 2026-12-22 提交，12-22 已推送到 GitHub 分支 codex/multimodel-tracking-20261202。尚未经用户看片验收，v3.4 仍是已提交的第一算法基础。
+用户授权按三点修复 v3.5 找回逻辑。状态：Implemented、Locally Verified（独立身份验收通过）；`scripts/fancam/render_v3.py` 修改已随 v3.7 于 2026-12-22 提交，12-22 已推送到 GitHub 分支 codex/multimodel-tracking-20261202。尚未经用户看片验收，v3.4 仍是已提交的第一算法基础。
 
 ### 改动（`render_v3.py`）
 
@@ -61,8 +61,8 @@
 
 - 与 v3.5 相比，取景框的唯一变化是删除 A 的 9 个错人样本（71.37–72.37 秒，该处改为全景）。B、C 的补段选框完全不变。第 2、3 项在本片没有触发，是为其他视频准备的保护。
 - `check_fancam_exclusivity.py --mode full --exclude-others`：重放与三份 v3.6 报告一致，冲突 0，重新选框 0，退出码 0。
-- 单元测试：`tests/multimodel_render/test_render_v3_reacquire.py`（5 项）与 `test_fancam_exclusivity.py`（6 项）共 11 项通过。尺寸拒绝和“不交给次优框”两项已用 v3.5 代码或变异代码确认会失败。
-- 独立验收（新代理）：A/B/C 共 903 个补段样本，**错人 0、未查看 0**，混合 21 个（v3.5 的 19 个，加上 B 1668–1669 新看到的 E 从前方走过）。v3.5 只抽查的 255 个样本这次逐一看过；其余未变化样本沿用 v3.5 的逐帧结论，并抽查 71 个，结论一致。结果见 `tests/multimodel_acceptance/fancam-v3.6-fix-review-20261217.json`。
+- 单元测试：`tests/fancam/test_render_v3_reacquire.py`（5 项）与 `test_fancam_exclusivity.py`（6 项）共 11 项通过。尺寸拒绝和“不交给次优框”两项已用 v3.5 代码或变异代码确认会失败。
+- 独立验收（新代理）：A/B/C 共 903 个补段样本，**错人 0、未查看 0**，混合 21 个（v3.5 的 19 个，加上 B 1668–1669 新看到的 E 从前方走过）。v3.5 只抽查的 255 个样本这次逐一看过；其余未变化样本沿用 v3.5 的逐帧结论，并抽查 71 个，结论一致。结果见 `tests/fancam/reviews/fancam-v3.6-fix-review-20261217.json`。
 - 成片 `fancam-tests/member-{A,B,C}-v3.6.mp4`：720×1280、10709 帧、178.66 秒；`ffmpeg -v error` 完整解码无错误输出。渲染耗时 555 / 507 / 433 秒（含特征计算）。
 
 ### 剩余风险（独立代码审查，均为低级）
@@ -91,10 +91,10 @@ v3.5 在 v3.4 基线上加入可选的 `--reacquire`：r16 跟踪与双向补接
 
 ### 阶段 0/1 安全复核（2026-12-17，本机）
 
-- 新增独立验收脚本 `tests/multimodel_acceptance/check_fancam_exclusivity.py`：按 render_v3 的逻辑重放每个成员每个采样点的最终取景框，报告两人同时取景在同一检测框（或 IoU ≥ 0.6 的重复框）的冲突、重新选框明细和找回片段时间表；重放统计必须与渲染报告一致，否则退出码 2。合成数据单元测试 `test_fancam_exclusivity.py` 6 项通过。
+- 新增独立验收脚本 `tests/fancam/check_fancam_exclusivity.py`：按 render_v3 的逻辑重放每个成员每个采样点的最终取景框，报告两人同时取景在同一检测框（或 IoU ≥ 0.6 的重复框）的冲突、重新选框明细和找回片段时间表；重放统计必须与渲染报告一致，否则退出码 2。合成数据单元测试 `test_fancam_exclusivity.py` 6 项通过。
 - tracker 模式（只看 r16 自身选择，不需视频）对 A/B/C 运行：冲突 0，退出码 0。重放的 lost 与 v3.4 报告的 lost + bridged 一致（A 796、B 765、C 827）。
 - full 模式（v3.5 补接 + 找回）：用户把源片复制到 `fancam-tests/videoplayback.mp4`（sha256 f2aa1bc6… 与 pose 一致）。重放统计与三份 v3.5 报告逐项一致。**发现 5 个跨成员冲突，全部在 A 的找回片段 71.37–72.37 秒**：A 的找回框被尺寸检查判为异常，改选了其他框，这一步不经 ReID。9 次重新选框全在这 1 秒内，其中 5 次落在 C 的跟踪框上（同一框），另外 4 次跳到与原找回框不重叠的其他人。该处 A 的取景在约 1 秒内在多人之间跳动，按蓝本属于错人风险。耗时 142 秒（两遍解码 + ReID），结果 `fancam-tests/exclusivity-full-20261217.json`（未跟踪），退出码 1（有冲突）。
-- 独立验收（与实现分开的代理，只依据源片帧判断）核对了 A/B/C 全部 912 个补接/找回样本、157 段：134 段逐样本看过，23 段只看了首中尾加抽样（另有 255 个样本没直接看图，靠框中心跳变检查推断无换人）。结果 `tests/multimodel_acceptance/fancam-v3.5-reacquire-review-20261217.json`，脚本 `review_v3_5_reacquire.py`，图在 `fancam-tests/review-v3.5-20261217/`。
+- 独立验收（与实现分开的代理，只依据源片帧判断）核对了 A/B/C 全部 912 个补接/找回样本、157 段：134 段逐样本看过，23 段只看了首中尾加抽样（另有 255 个样本没直接看图，靠框中心跳变检查推断无换人）。结果 `tests/fancam/reviews/fancam-v3.5-reacquire-review-20261217.json`，脚本 `review_v3_5_reacquire.py`，图在 `fancam-tests/review-v3.5-20261217/`。
 
 | 成员 | 补接 正确/错人/混合 | 找回 正确/错人/混合 |
 |---|---|---|
@@ -121,8 +121,8 @@ v3.5 在 v3.4 基线上加入可选的 `--reacquire`：r16 跟踪与双向补接
 ### 基线内容
 
 - 身份跟踪：沿用已冻结的 r16 五人映射（`scripts/fancam/export_member_samples.py` 导出成员样本），不使用 EdgeTAM，不改变身份判定。
-- 姿态：`scripts/trophy/extract_target_pose.py --samples … --stride 6`，以跟踪框引导 RTMDet + RTMPose 全身关键点。
-- 取景：`scripts/trophy/render_v3.py`（基线提交 59b1375）。
+- 姿态：`scripts/fancam/extract_target_pose.py --samples … --stride 6`，以跟踪框引导 RTMDet + RTMPose 全身关键点。
+- 取景：`scripts/fancam/render_v3.py`（基线提交 59b1375）。
   - 按躯干与肢段估计全身高度，确定裁切尺度；尺度约 1 秒平滑，中心约 0.18 秒平滑，关键点留在画面内。
   - 遮挡时用衣服外观判断，保持尺度、不跳到前面的人。
   - 跟踪空档补接（bridge_gaps）：前后双向 IoU 追随落在同一人且衣服匹配才补；否则回退全景，长空档前后缓入缓出。

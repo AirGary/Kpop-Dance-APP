@@ -250,7 +250,7 @@ and removes the file and runtime objects on exit. The helper never prints the
 token. Source the printed environment file before launching the Debug app. For
 a real iPhone, pass a private RFC1918 IPv4 address with `--bind`; public
 addresses and arbitrary host names are rejected. See
-`docs/development/local-ai-demo.md` for the exact simulator and LAN steps.
+`docs/guides/local-ai-demo.md` for the exact simulator and LAN steps.
 
 The local AI backend now requires the matching `X-Stage-Lab-Pairing-Token` on
 every protected request in `local-ai` mode. Development mode remains loopback
