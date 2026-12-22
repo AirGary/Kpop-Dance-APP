@@ -51,9 +51,13 @@ BRIDGE_SINGLE_S = 0.0     # one-sided (unconfirmed) following is trusted only th
 BRIDGE_IOU = 0.3          # frame-to-frame box overlap needed to keep following a person
 REACQUIRE = False         # re-identify the target inside unbridged gaps with a ReID model (--reacquire)
 REACQUIRE_W = 0.5         # weight of the ReID distance vs. the clothing-colour distance
-REACQUIRE_PCTL = 90       # accept distance up to this percentile of the tracker's own target picks
+REACQUIRE_NEG_PCTL = 1    # "nearest" other person: this percentile of the distances to other people
+REACQUIRE_NEG_GAP = 0.06  # accept distance up to that nearest other person minus this gap
 REACQUIRE_MARGIN = 0.1    # best candidate must beat the second-best by this much
 REACQUIRE_MIN_RUN = 8     # and stay best for this many consecutive, overlapping samples
+REACQUIRE_MAX_DIST = 0.30 # absolute ceiling on that distance (practice video: own p90 0.20-0.26, other members p1 0.32-0.40)
+NEG_CONTAIN = 0.3         # a box sharing this much of its own or the pick's area may be the target itself
+CLAIM_IOU = 0.6           # a box this close to another member's frozen pick counts as that member's
 MARGIN = 0.06             # fraction of crop height kept free around visible keypoints
 TORSO_IDX = (5, 6, 11, 12)
 VISIBLE_IDX = tuple(range(23))
@@ -157,15 +161,44 @@ def reid_features(source: Path, frames: list[dict], model_xml: Path) -> dict[int
     return features
 
 
-def reacquire_gaps(frames: list[dict], features, model, reid, skip: dict) -> dict[int, int]:
+def claimed_boxes(frames: list[dict], others: list[list[dict]]) -> dict[int, set[int]]:
+    """Boxes other members hold at each sample: their frozen tracker pick and near-duplicates of it.
+
+    Only frozen (anchor-confirmed) picks count; the other members' own gap fills are not
+    known here. Box lists must be identical (same detection pass) for indices to compare.
+    """
+    claimed: dict[int, set[int]] = {}
+    for other in others:
+        if len(other) != len(frames):
+            raise ValueError("other member's pose file has a different sampling")
+        for i, (f, o) in enumerate(zip(frames, other)):
+            if f["i"] != o["i"] or f["boxes"] != o["boxes"]:
+                raise ValueError(f"other member's detection boxes differ at frame {f['i']}")
+            if o["ax"] is None or o["pick"] is None:
+                continue
+            held = o["boxes"][o["pick"]][:4]
+            claimed.setdefault(i, set()).update(
+                k for k, b in enumerate(f["boxes"]) if k == o["pick"] or _iou(b[:4], held) >= CLAIM_IOU)
+    return claimed
+
+
+def reacquire_gaps(frames: list[dict], features, model, reid, skip: dict, claimed=None, info=None) -> dict[int, int]:
     """Re-identify the target inside tracker gaps that bridging could not fill.
 
     Distance = REACQUIRE_W * ReID cosine distance + (1 - REACQUIRE_W) * clothing distance,
     both against the target's own clean picks. A box is accepted only when it is close
-    (within the REACQUIRE_PCTL percentile of the tracker's picks), clearly better than
-    every other box (REACQUIRE_MARGIN), and keeps being the best, frame-to-frame
-    overlapping box for REACQUIRE_MIN_RUN samples. Returns {sample index: box index}.
+    (below the nearest other person by REACQUIRE_NEG_GAP, and never above
+    REACQUIRE_MAX_DIST), clearly better than every other box (REACQUIRE_MARGIN), not held
+    by another member (claimed: then the sample is rejected, not given to the runner-up),
+    and keeps being the best, frame-to-frame overlapping box for REACQUIRE_MIN_RUN
+    samples. Returns {sample index: box index}; `info` (a dict) receives the limit used.
+
+    "Nearest other person" = REACQUIRE_NEG_PCTL percentile of the distances to the boxes
+    beside the tracker's own picks that do not overlap them (NEG_CONTAIN), i.e. measured on
+    this video. A target whose own spread is tight (distinctive clothing) is no longer cut
+    at its own p90; people who look alike shrink the limit.
     """
+    claimed = claimed or {}
     clean = []
     for f in frames:
         k = f["pick"]
@@ -184,11 +217,23 @@ def reacquire_gaps(frames: list[dict], features, model, reid, skip: dict) -> dic
         r = 1 - float(v @ target) if v is not None else 1.0
         return REACQUIRE_W * r + (1 - REACQUIRE_W) * _bhattacharyya(features[frames[i]["i"]][k], model)
 
-    own = [dist(i, f["pick"]) for i, f in enumerate(frames) if f["pick"] is not None and f["ax"] is not None]
-    limit = float(np.percentile(own, REACQUIRE_PCTL))
+    negatives = []
+    for i, f in enumerate(frames):
+        if f["pick"] is None or f["ax"] is None:
+            continue
+        b = f["boxes"][f["pick"]][:4]
+        for k, o in enumerate(f["boxes"]):
+            if k != f["pick"] and _inter(b, o[:4]) < NEG_CONTAIN * min(_area(b), _area(o[:4])):
+                negatives.append(dist(i, k))
+    neg_low = float(np.percentile(negatives, REACQUIRE_NEG_PCTL)) if negatives else 0.0
+    limit = min(neg_low - REACQUIRE_NEG_GAP, REACQUIRE_MAX_DIST)
+    if info is not None:
+        info.update(limit=limit, negLow=neg_low, negatives=len(negatives))
     confident = {}
     for i, f in enumerate(frames):
         d = sorted((dist(i, k), k) for k in range(len(f["boxes"])))
+        if d and d[0][1] in claimed.get(i, ()):
+            continue
         if d and d[0][0] <= limit and (len(d) < 2 or d[1][0] - d[0][0] >= REACQUIRE_MARGIN):
             confident[i] = d[0][1]
     found, n, i = {}, len(frames), 0
@@ -205,6 +250,14 @@ def reacquire_gaps(frames: list[dict], features, model, reid, skip: dict) -> dic
             found.update({r: confident[r] for r in run if frames[r]["ax"] is None and r not in skip})
         i = j
     return found
+
+
+def _area(b) -> float:
+    return max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+
+
+def _inter(a, b) -> float:
+    return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
 
 
 def _iou(a, b) -> float:
@@ -319,7 +372,7 @@ def bridge_gaps(frames: list[dict], features=None, model=None) -> dict[int, int]
     return filled
 
 
-def track(frames: list[dict], features=None, reid=None) -> dict[str, np.ndarray]:
+def track(frames: list[dict], features=None, reid=None, claimed=None) -> dict[str, np.ndarray]:
     """Per sampled frame: body scale S, torso centre (x, y), keypoints; NaN when unknown.
 
     The pick stays the anchor-based one (clothing colour alone cannot tell the several
@@ -339,7 +392,9 @@ def track(frames: list[dict], features=None, reid=None) -> dict[str, np.ndarray]
     local = _rolling(box_h, int(sample_rate * 1.5), np.median)
     model = target_model(frames, features) if features is not None else None
     bridged = bridge_gaps(frames, features, model) if BRIDGE else {}
-    reacquired = reacquire_gaps(frames, features, model, reid, bridged) if REACQUIRE and reid is not None else {}
+    limit_info = {}
+    reacquired = (reacquire_gaps(frames, features, model, reid, bridged, claimed, limit_info)
+                  if REACQUIRE and reid is not None else {})
     bridged = {**bridged, **reacquired}
 
     scale = np.full(n, np.nan)
@@ -348,11 +403,12 @@ def track(frames: list[dict], features=None, reid=None) -> dict[str, np.ndarray]
     occluded = np.zeros(n, dtype=bool)
     lost = np.zeros(n, dtype=bool)
     keypoints = [None] * n
-    repicked = dropped = 0
+    repicked = dropped = gap_rejected = 0
     for i, f in enumerate(frames):
         boxes = [b[:4] for b in f["boxes"]]
         ref = local[i]
-        if f["ax"] is None and i in bridged:
+        gap = f["ax"] is None and i in bridged
+        if gap:
             b = boxes[bridged[i]]
             f = dict(f, ax=(b[0] + b[2]) / 2, pick=bridged[i], pose=None)
         elif f["ax"] is None:
@@ -372,6 +428,12 @@ def track(frames: list[dict], features=None, reid=None) -> dict[str, np.ndarray]
         # keep the anchor-based pick; only replace it when its size/position is implausible,
         # and never by a box whose clothing does not match the target
         chosen = f["pick"]
+        if gap and bad(chosen):
+            # a gap fill is an identity claim about this one box: never swap it for a
+            # neighbour (that swap is not re-identified); treat the sample as unknown
+            lost[i] = True
+            gap_rejected += 1
+            continue
         if chosen is not None and bad(chosen):
             alternatives = [k for k in range(len(boxes)) if k != chosen and not bad(k) and not hidden(k)]
             chosen = min(alternatives, key=lambda k: abs((boxes[k][0] + boxes[k][2]) / 2 - f["ax"])) if alternatives else None
@@ -401,8 +463,10 @@ def track(frames: list[dict], features=None, reid=None) -> dict[str, np.ndarray]
     return {"t": t, "scale": scale, "cx": cx, "cy": cy, "keypoints": keypoints, "occluded": occluded, "lost": lost,
             "stats": {"samples": n, "repicked": int(repicked), "dropped": dropped,
                       "occluded": int(occluded.sum()), "lost": int(lost.sum()), "bridged": len(bridged) - len(reacquired),
-                      "reacquired": len(reacquired),
-                      "unknown": int(np.isnan(scale).sum())}}
+                      "reacquired": len(reacquired), "gapRejected": gap_rejected,
+                      "unknown": int(np.isnan(scale).sum()),
+                      **({"reacquireLimit": round(limit_info["limit"], 4), "reacquireNegLow": round(limit_info["negLow"], 4)}
+                         if limit_info else {})}}
 
 
 def plan(tr: dict, fps: float, frame_count: int, width: int, height: int) -> dict[str, np.ndarray]:
@@ -572,6 +636,9 @@ def main() -> None:
                         help="re-identify the target in remaining gaps with the OpenVINO ReID model")
     parser.add_argument("--reid-model", type=Path,
                         default=Path(__file__).resolve().parents[2] / ".local-ai/models/person-reidentification-retail-0277.xml")
+    parser.add_argument("--exclude-pose", type=Path, action="append", default=[],
+                        help="another member's pose JSON (same detections); reacquire never takes the boxes "
+                             "its frozen tracker picks hold. Repeat for every other member")
     parser.add_argument("--no-appearance", dest="appearance", action="store_false",
                         help="disable the clothing check (v3.0 behaviour)")
     args = parser.parse_args()
@@ -584,11 +651,13 @@ def main() -> None:
     REACQUIRE = args.reacquire and args.appearance
     features = appearance_features(args.source, data["frames"]) if args.appearance else None
     reid = reid_features(args.source, data["frames"], args.reid_model) if REACQUIRE else None
-    tr = track(data["frames"], features, reid)
+    claimed = claimed_boxes(data["frames"], [json.loads(p.read_text())["frames"] for p in args.exclude_pose])
+    tr = track(data["frames"], features, reid, claimed)
     crops = plan(tr, fps, count, width, height)
     v2 = v2_path(args.anchors, fps, count, data["anchors"]["scale"], width) if args.anchors else None
     report = {"track": tr["stats"], **metrics(tr, crops, fps, v2, width, height),
-              "parameters": {k: v for k, v in globals().items() if k.isupper() and isinstance(v, (int, float))}}
+              "parameters": {k: v for k, v in globals().items() if k.isupper() and isinstance(v, (int, float))},
+              "excludePoses": [str(p) for p in args.exclude_pose]}
     print(json.dumps(report, indent=1))
     if args.report:
         args.report.write_text(json.dumps(report, indent=1))
