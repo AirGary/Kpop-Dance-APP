@@ -2,7 +2,7 @@
 
 ## 2026-12-18 直拍 v3.7：找回阈值改为按“最近的其他人”计算，加入 D/E 身份种子
 
-用户先要求分析 C 在副歌退回全景的原因，然后授权“先改阈值规则，再给 D、E 生成身份种子”，并渲染 v3.7 和派独立验收。状态：Implemented、Locally Verified（独立身份验收通过，0 错人）、Committed（2026-12-22 按用户要求本地提交，未推送；视频、pose 等产物在未跟踪的 `fancam-tests/`，不入库）；未经用户看片。v3.4 仍是已提交的第一算法基础。
+用户先要求分析 C 在副歌退回全景的原因，然后授权“先改阈值规则，再给 D、E 生成身份种子”，并渲染 v3.7 和派独立验收。状态：Implemented、Locally Verified（独立身份验收通过，0 错人）、Committed（2026-12-22 按用户要求提交并推送到 GitHub 分支 codex/multimodel-tracking-20261202；视频、pose 等产物在未跟踪的 `fancam-tests/`，不入库）；未经用户看片。v3.4 仍是已提交的第一算法基础。
 
 ### 原因分析（C 的 v3.6 全景）
 
@@ -43,7 +43,7 @@
 
 ## 2026-12-17 直拍 v3.6：修复找回错人，独立身份验收通过
 
-用户授权按三点修复 v3.5 找回逻辑。状态：Implemented、Locally Verified（独立身份验收通过）；`scripts/trophy/render_v3.py` 修改已随 v3.7 于 2026-12-22 本地提交（未推送）。尚未经用户看片验收，v3.4 仍是已提交的第一算法基础。
+用户授权按三点修复 v3.5 找回逻辑。状态：Implemented、Locally Verified（独立身份验收通过）；`scripts/trophy/render_v3.py` 修改已随 v3.7 于 2026-12-22 提交，12-22 已推送到 GitHub 分支 codex/multimodel-tracking-20261202。尚未经用户看片验收，v3.4 仍是已提交的第一算法基础。
 
 ### 改动（`render_v3.py`）
 
