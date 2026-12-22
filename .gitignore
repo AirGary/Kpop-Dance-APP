@@ -32,3 +32,4 @@ docs/fancam-demo-ground-truth.legacy.local.tmp
 *.tfstate
 *.tfstate.*
 *.tfplan
+fancam-tests/

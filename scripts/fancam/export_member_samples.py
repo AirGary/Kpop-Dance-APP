@@ -1,7 +1,7 @@
 """Export one member's per-sample boxes from the frozen five-member r16 mapping.
 
 Same format as `edgetam_preview_cli --samples-json`, so the result can drive the
-v3 framing (scripts/trophy/render_v3.py) without EdgeTAM. Read-only on the frozen data.
+v3 framing (scripts/fancam/render_v3.py) without EdgeTAM. Read-only on the frozen data.
 
   PYTHONPATH=backend/workers/analysis python scripts/fancam/export_member_samples.py --member A --output member-A-samples.json
 """

@@ -1,0 +1,2314 @@
+{
+ "reviewer": "03 independent acceptance (Claude subagent, v3.7 limit review)",
+ "date": "2026-12-18",
+ "inputs": {
+  "v36": "fancam-tests/exclusivity-full-v3.6-20261217.json",
+  "v37": "fancam-tests/exclusivity-full-v3.7-20261218.json"
+ },
+ "renderV3Sha256": {
+  "v36": "70f7acfd0323464cee7edda733b8018d51a067fdbf184cf6a49a3cff7c2b58e6",
+  "v37": "5671a8e086d1d173cfc6cb9cbf0d3a36565ae22eac4a05370b53ceb3560ce4ec"
+ },
+ "sourceSha256": "f2aa1bc6cc5fade80c848db38b83e862c4c5c25dd7dfef722e97294dd29aa12c",
+ "pages": {
+  "new-A": [
+   "fancam-tests/review-v3.7-20261218/new-A-p00.jpg",
+   "fancam-tests/review-v3.7-20261218/new-A-p01.jpg",
+   "fancam-tests/review-v3.7-20261218/new-A-p02.jpg",
+   "fancam-tests/review-v3.7-20261218/new-A-p03.jpg",
+   "fancam-tests/review-v3.7-20261218/new-A-p04.jpg"
+  ],
+  "new-B": [
+   "fancam-tests/review-v3.7-20261218/new-B-p00.jpg",
+   "fancam-tests/review-v3.7-20261218/new-B-p01.jpg",
+   "fancam-tests/review-v3.7-20261218/new-B-p02.jpg",
+   "fancam-tests/review-v3.7-20261218/new-B-p03.jpg"
+  ],
+  "hidden-B": [
+   "fancam-tests/review-v3.7-20261218/hidden-B-p00.jpg"
+  ],
+  "new-C": [
+   "fancam-tests/review-v3.7-20261218/new-C-p00.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p01.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p02.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p03.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p04.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p05.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p06.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p07.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p08.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p09.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p10.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p11.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p12.jpg",
+   "fancam-tests/review-v3.7-20261218/new-C-p13.jpg"
+  ],
+  "conflicts": [
+   "fancam-tests/review-v3.7-20261218/conflict-p00.jpg",
+   "fancam-tests/review-v3.7-20261218/conflict-p01.jpg"
+  ],
+  "seed-D": [
+   "fancam-tests/review-v3.7-20261218/seed-D-p00.jpg",
+   "fancam-tests/review-v3.7-20261218/seed-D-p01.jpg",
+   "fancam-tests/review-v3.7-20261218/seed-D-p02.jpg"
+  ],
+  "seed-E": [
+   "fancam-tests/review-v3.7-20261218/seed-E-p00.jpg",
+   "fancam-tests/review-v3.7-20261218/seed-E-p01.jpg",
+   "fancam-tests/review-v3.7-20261218/seed-E-p02.jpg"
+  ]
+ },
+ "reportDiff": {
+  "A": {
+   "lost": [
+    409,
+    374
+   ],
+   "reacquireLimit": [
+    null,
+    0.2882
+   ],
+   "reacquireNegLow": [
+    null,
+    0.3482
+   ],
+   "reacquired": [
+    170,
+    205
+   ],
+   "unknown": [
+    436,
+    401
+   ],
+   "repicked_v37": 0
+  },
+  "B": {
+   "lost": [
+    437,
+    405
+   ],
+   "occluded": [
+    61,
+    64
+   ],
+   "reacquireLimit": [
+    null,
+    0.2939
+   ],
+   "reacquireNegLow": [
+    null,
+    0.3539
+   ],
+   "reacquired": [
+    271,
+    303
+   ],
+   "unknown": [
+    498,
+    469
+   ],
+   "repicked_v37": 0
+  },
+  "C": {
+   "lost": [
+    639,
+    533
+   ],
+   "reacquireLimit": [
+    null,
+    0.2632
+   ],
+   "reacquireNegLow": [
+    null,
+    0.3232
+   ],
+   "reacquired": [
+    113,
+    219
+   ],
+   "unknown": [
+    654,
+    548
+   ],
+   "repicked_v37": 0
+  }
+ },
+ "repicks": [],
+ "reportMismatches": [],
+ "newSamples": {
+  "A": [
+   205,
+   375,
+   376,
+   377,
+   378,
+   742,
+   868,
+   1215,
+   1216,
+   1228,
+   1301,
+   1302,
+   1303,
+   1304,
+   1305,
+   1306,
+   1307,
+   1308,
+   1309,
+   1310,
+   1311,
+   1312,
+   1313,
+   1314,
+   1315,
+   1316,
+   1317,
+   1721,
+   1722,
+   1723,
+   1724,
+   1725,
+   1726,
+   1727,
+   1743
+  ],
+  "B": [
+   458,
+   459,
+   460,
+   461,
+   462,
+   463,
+   464,
+   518,
+   907,
+   908,
+   939,
+   1007,
+   1008,
+   1009,
+   1010,
+   1011,
+   1012,
+   1013,
+   1014,
+   1027,
+   1028,
+   1053,
+   1054,
+   1055,
+   1056,
+   1057,
+   1135,
+   1217,
+   1472
+  ],
+  "C": [
+   103,
+   145,
+   146,
+   147,
+   148,
+   519,
+   520,
+   521,
+   522,
+   523,
+   524,
+   525,
+   526,
+   527,
+   873,
+   874,
+   875,
+   876,
+   877,
+   878,
+   879,
+   880,
+   881,
+   882,
+   883,
+   884,
+   906,
+   1055,
+   1056,
+   1137,
+   1138,
+   1216,
+   1225,
+   1228,
+   1229,
+   1230,
+   1231,
+   1232,
+   1245,
+   1246,
+   1272,
+   1273,
+   1274,
+   1275,
+   1276,
+   1277,
+   1278,
+   1279,
+   1299,
+   1300,
+   1301,
+   1302,
+   1303,
+   1304,
+   1305,
+   1306,
+   1307,
+   1308,
+   1309,
+   1323,
+   1324,
+   1325,
+   1326,
+   1327,
+   1328,
+   1478,
+   1479,
+   1480,
+   1481,
+   1482,
+   1483,
+   1484,
+   1485,
+   1486,
+   1487,
+   1488,
+   1489,
+   1613,
+   1614,
+   1615,
+   1616,
+   1617,
+   1618,
+   1619,
+   1620,
+   1621,
+   1625,
+   1626,
+   1627,
+   1628,
+   1629,
+   1630,
+   1631,
+   1632,
+   1677,
+   1678,
+   1679,
+   1680,
+   1681,
+   1682,
+   1683,
+   1684,
+   1685,
+   1686,
+   1728,
+   1729
+  ]
+ },
+ "perSample": {
+  "A": [
+   {
+    "sample": 205,
+    "t": 20.5205,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "mixed",
+    "note": "box spans E (NOCTA tee, black leggings, left third) and A (centre); D has her own box (zoom-A-s205-742-p00)"
+   },
+   {
+    "sample": 375,
+    "t": 37.5375,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 376,
+    "t": 37.6376,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 377,
+    "t": 37.7377,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 378,
+    "t": 37.8378,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "mixed",
+    "note": "A (white jacket, brown shorts) behind D (white tee, neon shorts, foreground) - same box D reacquired; conflict s378 (zoom-A-s205-742-p00)"
+   },
+   {
+    "sample": 742,
+    "t": 74.2742,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "mixed",
+    "note": "box spans A (left) and C (black top, white skirt; C's frozen pick lies inside the box); neighbours s743/744 were already 'mixed' A+C in v3.6 (zoom-A-s205-742-p00)"
+   },
+   {
+    "sample": 868,
+    "t": 86.8868,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1215,
+    "t": 121.6215,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1216,
+    "t": 121.7216,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1228,
+    "t": 122.9228,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1301,
+    "t": 130.2301,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1302,
+    "t": 130.3302,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1303,
+    "t": 130.4303,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1304,
+    "t": 130.5304,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1305,
+    "t": 130.6305,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1306,
+    "t": 130.7306,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1307,
+    "t": 130.8307,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1308,
+    "t": 130.9308,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1309,
+    "t": 131.0309,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1310,
+    "t": 131.131,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1311,
+    "t": 131.2311,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1312,
+    "t": 131.3312,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1313,
+    "t": 131.4313,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1314,
+    "t": 131.5314,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1315,
+    "t": 131.6315,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1316,
+    "t": 131.7316,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1317,
+    "t": 131.8317,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1721,
+    "t": 172.2721,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1722,
+    "t": 172.3722,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1723,
+    "t": 172.4723,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1724,
+    "t": 172.5724,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1725,
+    "t": 172.6725,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1726,
+    "t": 172.7726,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1727,
+    "t": 172.8727,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1743,
+    "t": 174.4743,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   }
+  ],
+  "B": [
+   {
+    "sample": 458,
+    "t": 45.8458,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 459,
+    "t": 45.9459,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 460,
+    "t": 46.046,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 461,
+    "t": 46.1461,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 462,
+    "t": 46.2462,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 463,
+    "t": 46.3463,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 464,
+    "t": 46.4464,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 518,
+    "t": 51.8518,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 907,
+    "t": 90.7907,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 908,
+    "t": 90.8908,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 939,
+    "t": 93.9939,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "mixed",
+    "note": "D (white tee, neon shorts) in front of B; B visible behind (black sneakers, gold socks); last sample of the s930-939 run (zoom-B-s937-940-p00)"
+   },
+   {
+    "sample": 1007,
+    "t": 100.8007,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1008,
+    "t": 100.9008,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1009,
+    "t": 101.0009,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1010,
+    "t": 101.101,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1011,
+    "t": 101.2011,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1012,
+    "t": 101.3012,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1013,
+    "t": 101.4013,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1014,
+    "t": 101.5014,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1027,
+    "t": 102.8027,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1028,
+    "t": 102.9028,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1053,
+    "t": 105.4053,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1054,
+    "t": 105.5054,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1055,
+    "t": 105.6055,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1056,
+    "t": 105.7056,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1057,
+    "t": 105.8057,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1135,
+    "t": 113.6135,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1217,
+    "t": 121.8217,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1472,
+    "t": 147.3472,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   }
+  ],
+  "C": [
+   {
+    "sample": 103,
+    "t": 10.3103,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 145,
+    "t": 14.5145,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 146,
+    "t": 14.6146,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 147,
+    "t": 14.7147,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 148,
+    "t": 14.8148,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 519,
+    "t": 51.9519,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "mixed",
+    "note": "wide box spans C (centre-left) and B (navy skirt, gold socks, right) in full (zoom-C-s519-873-p00)"
+   },
+   {
+    "sample": 520,
+    "t": 52.052,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "mixed",
+    "note": "box centred on C; D behind at the left edge and half of B at the right edge (zoom-C-s519-873-p00)"
+   },
+   {
+    "sample": 521,
+    "t": 52.1521,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 522,
+    "t": 52.2522,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 523,
+    "t": 52.3523,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 524,
+    "t": 52.4524,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 525,
+    "t": 52.5525,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 526,
+    "t": 52.6526,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 527,
+    "t": 52.7527,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 873,
+    "t": 87.3873,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 874,
+    "t": 87.4874,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 875,
+    "t": 87.5875,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 876,
+    "t": 87.6876,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 877,
+    "t": 87.7877,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 878,
+    "t": 87.8878,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 879,
+    "t": 87.9879,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 880,
+    "t": 88.088,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 881,
+    "t": 88.1881,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 882,
+    "t": 88.2882,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 883,
+    "t": 88.3883,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 884,
+    "t": 88.4884,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "mixed",
+    "note": "C (denim jacket, white skirt) behind A; A (white jacket, brown shorts) passes in front and fills the right half of the box; A's own reacquired box is a separate detection (IoU 0.34-0.39) (new-C-p01..p03)"
+   },
+   {
+    "sample": 906,
+    "t": 90.6906,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1055,
+    "t": 105.6055,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1056,
+    "t": 105.7056,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1137,
+    "t": 113.8137,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1138,
+    "t": 113.9138,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1216,
+    "t": 121.7216,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1225,
+    "t": 122.6225,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "mixed",
+    "note": "C behind E; E (NOCTA tee, black leggings) foreground covers the right ~60% of the box (zoom-C-s1303-1245-p00)"
+   },
+   {
+    "sample": 1228,
+    "t": 122.9228,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1229,
+    "t": 123.0229,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1230,
+    "t": 123.123,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1231,
+    "t": 123.2231,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1232,
+    "t": 123.3232,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1245,
+    "t": 124.6245,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "mixed",
+    "note": "C behind A; A's brown shorts / white jacket fill the left half of the box (zoom-C-s1303-1245-p00)"
+   },
+   {
+    "sample": 1246,
+    "t": 124.7246,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "mixed",
+    "note": "as s1245: A in front over the left half (new-C-p05)"
+   },
+   {
+    "sample": 1272,
+    "t": 127.3272,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1273,
+    "t": 127.4273,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1274,
+    "t": 127.5274,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1275,
+    "t": 127.6275,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1276,
+    "t": 127.7276,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1277,
+    "t": 127.8277,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1278,
+    "t": 127.9278,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1279,
+    "t": 128.0279,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1299,
+    "t": 130.0299,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "mixed",
+    "note": "C behind D; D (white tee, neon shorts) leans in front over the right half of the box (zoom-C-s1299-1302-p00)"
+   },
+   {
+    "sample": 1300,
+    "t": 130.13,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "mixed",
+    "note": "C behind D; D (white tee, neon shorts) leans in front over the right half of the box (zoom-C-s1299-1302-p00)"
+   },
+   {
+    "sample": 1301,
+    "t": 130.2301,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "mixed",
+    "note": "C behind D; D (white tee, neon shorts) leans in front over the right half of the box (zoom-C-s1299-1302-p00)"
+   },
+   {
+    "sample": 1302,
+    "t": 130.3302,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1303,
+    "t": 130.4303,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1304,
+    "t": 130.5304,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1305,
+    "t": 130.6305,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1306,
+    "t": 130.7306,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1307,
+    "t": 130.8307,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1308,
+    "t": 130.9308,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1309,
+    "t": 131.0309,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1323,
+    "t": 132.4323,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1324,
+    "t": 132.5324,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1325,
+    "t": 132.6325,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1326,
+    "t": 132.7326,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1327,
+    "t": 132.8327,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1328,
+    "t": 132.9328,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1478,
+    "t": 147.9478,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1479,
+    "t": 148.0479,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1480,
+    "t": 148.148,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1481,
+    "t": 148.2481,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1482,
+    "t": 148.3482,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1483,
+    "t": 148.4483,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1484,
+    "t": 148.5484,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1485,
+    "t": 148.6485,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1486,
+    "t": 148.7486,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1487,
+    "t": 148.8487,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1488,
+    "t": 148.9488,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1489,
+    "t": 149.0489,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1613,
+    "t": 161.4613,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1614,
+    "t": 161.5614,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1615,
+    "t": 161.6615,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1616,
+    "t": 161.7616,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1617,
+    "t": 161.8617,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1618,
+    "t": 161.9618,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1619,
+    "t": 162.0619,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1620,
+    "t": 162.162,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1621,
+    "t": 162.2621,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1625,
+    "t": 162.6625,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1626,
+    "t": 162.7626,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1627,
+    "t": 162.8627,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1628,
+    "t": 162.9628,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1629,
+    "t": 163.0629,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1630,
+    "t": 163.163,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1631,
+    "t": 163.2631,
+    "source": "reacquired",
+    "box": 2,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1632,
+    "t": 163.3632,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1677,
+    "t": 167.8677,
+    "source": "reacquired",
+    "box": 1,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1678,
+    "t": 167.9678,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1679,
+    "t": 168.0679,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1680,
+    "t": 168.168,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1681,
+    "t": 168.2681,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1682,
+    "t": 168.3682,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1683,
+    "t": 168.4683,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1684,
+    "t": 168.5684,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1685,
+    "t": 168.6685,
+    "source": "reacquired",
+    "box": 0,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1686,
+    "t": 168.7686,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "correct",
+    "note": ""
+   },
+   {
+    "sample": 1728,
+    "t": 172.9728,
+    "source": "reacquired",
+    "box": 3,
+    "verdict": "mixed",
+    "note": "box covers C (front, centre) and A (behind, right) (new-C-p13)"
+   },
+   {
+    "sample": 1729,
+    "t": 173.0729,
+    "source": "reacquired",
+    "box": 4,
+    "verdict": "correct",
+    "note": ""
+   }
+  ]
+ },
+ "summary": {
+  "A": {
+   "new": 35,
+   "correct": 32,
+   "wrong": 0,
+   "mixed": 3,
+   "notVisible": 0,
+   "unviewed": 0,
+   "identityPass": true,
+   "mixedSamples": [
+    205,
+    378,
+    742
+   ]
+  },
+  "B": {
+   "new": 29,
+   "correct": 28,
+   "wrong": 0,
+   "mixed": 1,
+   "notVisible": 0,
+   "unviewed": 0,
+   "identityPass": true,
+   "mixedSamples": [
+    939
+   ]
+  },
+  "C": {
+   "new": 106,
+   "correct": 85,
+   "wrong": 0,
+   "mixed": 21,
+   "notVisible": 0,
+   "unviewed": 0,
+   "identityPass": true,
+   "mixedSamples": [
+    519,
+    520,
+    873,
+    874,
+    875,
+    876,
+    877,
+    878,
+    879,
+    880,
+    881,
+    882,
+    883,
+    884,
+    1225,
+    1245,
+    1246,
+    1299,
+    1300,
+    1301,
+    1728
+   ]
+  }
+ },
+ "hiddenReacquired": {
+  "A": {
+   "limit": {
+    "limit": 0.2881757962703705,
+    "negLow": 0.3481757962703705,
+    "negatives": 3465
+   },
+   "samples": []
+  },
+  "B": {
+   "limit": {
+    "limit": 0.2939102005958557,
+    "negLow": 0.3539102005958557,
+    "negatives": 3489
+   },
+   "samples": [
+    {
+     "sample": 465,
+     "box": 0,
+     "clothingDist": 0.277,
+     "verdict": "correct",
+     "note": "B from behind (grey tank, navy skirt) (hidden-B-p00)"
+    },
+    {
+     "sample": 1749,
+     "box": 0,
+     "clothingDist": 0.353,
+     "verdict": "correct",
+     "note": "B from behind (navy skirt, gold socks, black sneakers) (hidden-B-p00)"
+    },
+    {
+     "sample": 1750,
+     "box": 0,
+     "clothingDist": 0.365,
+     "verdict": "correct",
+     "note": "B from behind (hidden-B-p00)"
+    }
+   ]
+  },
+  "C": {
+   "limit": {
+    "limit": 0.2632014495134354,
+    "negLow": 0.3232014495134354,
+    "negatives": 3333
+   },
+   "samples": []
+  }
+ },
+ "conflicts": [
+  {
+   "sample": 378,
+   "t": 37.8378,
+   "members": {
+    "A": {
+     "box": 3,
+     "source": "reacquired"
+    },
+    "D": {
+     "box": 3,
+     "source": "reacquired"
+    }
+   },
+   "abcMember": "A",
+   "abcSideNewInV37": true,
+   "boxIs": "A+D",
+   "abcVerdict": "mixed",
+   "wrongMember": null,
+   "note": "two overlapping dancers in one detection: D (neon shorts) in front, A (white jacket, brown shorts) behind. Both A (reacquired) and D (reacquired) are physically in the box; neither is another person only. A side new in v3.7."
+  },
+  {
+   "sample": 379,
+   "t": 37.9379,
+   "members": {
+    "A": {
+     "box": 3,
+     "source": "reacquired"
+    },
+    "D": {
+     "box": 3,
+     "source": "reacquired"
+    }
+   },
+   "abcMember": "A",
+   "abcSideNewInV37": false,
+   "boxIs": "A+D",
+   "abcVerdict": "mixed",
+   "wrongMember": null,
+   "note": "as s378, D foreground. A side already reacquired in v3.6 (accepted there)."
+  },
+  {
+   "sample": 396,
+   "t": 39.6396,
+   "members": {
+    "A": {
+     "box": 1,
+     "source": "bridged"
+    },
+    "D": {
+     "box": 1,
+     "source": "tracker"
+    }
+   },
+   "abcMember": "A",
+   "abcSideNewInV37": false,
+   "boxIs": "D",
+   "abcVerdict": "mixed (mostly D)",
+   "wrongMember": "A (pre-existing v3.6 bridged)",
+   "note": "D crouching in the foreground (back view, white tee/neon shorts) with A almost hidden behind her. D's tracker pick is right; A's bridged fill is essentially D. Not new in v3.7 (v3.6 bridged, accepted in the v3.6 review)."
+  },
+  {
+   "sample": 397,
+   "t": 39.7397,
+   "members": {
+    "A": {
+     "box": 1,
+     "source": "bridged"
+    },
+    "D": {
+     "box": 1,
+     "source": "tracker"
+    }
+   },
+   "abcMember": "A",
+   "abcSideNewInV37": false,
+   "boxIs": "D",
+   "abcVerdict": "mixed (mostly D)",
+   "wrongMember": "A (pre-existing v3.6 bridged)",
+   "note": "as s396. Not new in v3.7."
+  },
+  {
+   "sample": 702,
+   "t": 70.2702,
+   "members": {
+    "B": {
+     "box": 1,
+     "source": "bridged"
+    },
+    "D": {
+     "box": 1,
+     "source": "bridged"
+    }
+   },
+   "abcMember": "B",
+   "abcSideNewInV37": false,
+   "boxIs": "B",
+   "abcVerdict": "correct",
+   "wrongMember": "D (bridged)",
+   "note": "grey tank, navy skirt, gold socks = B. D's bridged fill is wrong. B side bridged in v3.6."
+  },
+  {
+   "sample": 703,
+   "t": 70.3703,
+   "members": {
+    "B": {
+     "box": 2,
+     "source": "bridged"
+    },
+    "D": {
+     "box": 2,
+     "source": "bridged"
+    }
+   },
+   "abcMember": "B",
+   "abcSideNewInV37": false,
+   "boxIs": "B",
+   "abcVerdict": "correct",
+   "wrongMember": "D (bridged)",
+   "note": "as s702."
+  },
+  {
+   "sample": 1239,
+   "t": 124.0239,
+   "members": {
+    "C": {
+     "box": 2,
+     "source": "reacquired"
+    },
+    "D": {
+     "box": 2,
+     "source": "bridged"
+    }
+   },
+   "abcMember": "C",
+   "abcSideNewInV37": false,
+   "boxIs": "C",
+   "abcVerdict": "correct",
+   "wrongMember": "D (bridged)",
+   "note": "denim jacket, white skirt = C. C side reacquired in v3.6."
+  },
+  {
+   "sample": 1240,
+   "t": 124.124,
+   "members": {
+    "C": {
+     "box": 2,
+     "source": "reacquired"
+    },
+    "D": {
+     "box": 2,
+     "source": "bridged"
+    }
+   },
+   "abcMember": "C",
+   "abcSideNewInV37": false,
+   "boxIs": "C",
+   "abcVerdict": "correct",
+   "wrongMember": "D (bridged)",
+   "note": "as s1239."
+  },
+  {
+   "sample": 1272,
+   "t": 127.3272,
+   "members": {
+    "C": {
+     "box": 0,
+     "source": "reacquired"
+    },
+    "D": {
+     "box": 0,
+     "source": "bridged"
+    }
+   },
+   "abcMember": "C",
+   "abcSideNewInV37": true,
+   "boxIs": "C",
+   "abcVerdict": "correct",
+   "wrongMember": "D (bridged)",
+   "note": "denim jacket, white skirt = C (A in white jacket beside her). C side new in v3.7 and correct."
+  },
+  {
+   "sample": 1273,
+   "t": 127.4273,
+   "members": {
+    "C": {
+     "box": 1,
+     "source": "reacquired"
+    },
+    "D": {
+     "box": 1,
+     "source": "bridged"
+    }
+   },
+   "abcMember": "C",
+   "abcSideNewInV37": true,
+   "boxIs": "C",
+   "abcVerdict": "correct",
+   "wrongMember": "D (bridged)",
+   "note": "denim jacket, white skirt = C (A in white jacket beside her). C side new in v3.7 and correct."
+  },
+  {
+   "sample": 1274,
+   "t": 127.5274,
+   "members": {
+    "C": {
+     "box": 0,
+     "source": "reacquired"
+    },
+    "D": {
+     "box": 0,
+     "source": "bridged"
+    }
+   },
+   "abcMember": "C",
+   "abcSideNewInV37": true,
+   "boxIs": "C",
+   "abcVerdict": "correct",
+   "wrongMember": "D (bridged)",
+   "note": "denim jacket, white skirt = C (A in white jacket beside her). C side new in v3.7 and correct."
+  },
+  {
+   "sample": 1275,
+   "t": 127.6275,
+   "members": {
+    "C": {
+     "box": 0,
+     "source": "reacquired"
+    },
+    "D": {
+     "box": 0,
+     "source": "bridged"
+    }
+   },
+   "abcMember": "C",
+   "abcSideNewInV37": true,
+   "boxIs": "C",
+   "abcVerdict": "correct",
+   "wrongMember": "D (bridged)",
+   "note": "denim jacket, white skirt = C (A in white jacket beside her). C side new in v3.7 and correct."
+  }
+ ],
+ "seedCheck": {
+  "D": {
+   "checked": 24,
+   "correct": 24,
+   "samples": [
+    {
+     "sample": 42,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 164,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 206,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 269,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 311,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 353,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 400,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 442,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 598,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 646,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 701,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 770,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 812,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 894,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 987,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1107,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1233,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1361,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1406,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1448,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1534,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1580,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1636,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1748,
+     "verdict": "correct",
+     "note": ""
+    }
+   ],
+   "note": "24/24 tracker picks are the plain-white-tee / neon-green-shorts dancer (s42-s1748, 4.2-175.0 s). s400, s442, s701 have another dancer overlapping the box but D is the box's person; s1748 is a back view (white tee, light shorts) consistent with D. D's own BRIDGED fills are wrong at s702/703 (on B) and s1239/1240, s1272-1275 (on C) - see conflicts."
+  },
+  "E": {
+   "checked": 24,
+   "correct": 24,
+   "samples": [
+    {
+     "sample": 13,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 227,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 267,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 308,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 368,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 408,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 449,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 653,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 694,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 764,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 805,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 849,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 889,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 959,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1093,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1133,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1191,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1236,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1324,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1364,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1531,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1572,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1646,
+     "verdict": "correct",
+     "note": ""
+    },
+    {
+     "sample": 1748,
+     "verdict": "correct",
+     "note": ""
+    }
+   ],
+   "note": "24/24 tracker picks are the NOCTA-print tee / black-leggings dancer (s13-s1748, 1.3-175.0 s). s267 and s1324 are partly behind A but the box is E."
+  }
+ },
+ "codeReview": [
+  {
+   "severity": "medium",
+   "where": "scripts/trophy/render_v3.py:220-229 (reacquire_gaps negatives)",
+   "finding": "The 'nearest other person' statistic is taken only from boxes that do NOT overlap the target (inter < NEG_CONTAIN * min area), i.e. from easy, well-separated people. The hard case - a detection that holds the target plus a person in front - is never a negative, and it is exactly what the looser limit now admits: 25 of the 170 new A/B/C samples (15%; C 21/106) are 'mixed' boxes with another dancer in the foreground. None is a different person only, so no wrong-person framing, but the camera centre sits between two dancers there."
+  },
+  {
+   "severity": "low",
+   "where": "scripts/trophy/render_v3.py:228-229",
+   "finding": "Limit = p1 - 0.06 is close to the negatives: replaying the cached features, C's limit 0.263 admits 5 of 3333 negatives (0.15%), one of them A's own frozen tracker pick (distance 0.246); A and B admit 0. Only REACQUIRE_MARGIN (0.1) and REACQUIRE_MIN_RUN (8) stand between such a box and a fill. The old p90 limit for C (0.202) admitted 2 negatives."
+  },
+  {
+   "severity": "low",
+   "where": "scripts/trophy/render_v3.py:164-182 (claimed_boxes)",
+   "finding": "Exclusion still uses only other members' frozen tracker picks. Now that D/E are included it is sound for A/B/C (D/E seeds verified), but other members' bridged/reacquired fills are not exchanged: D's bridged fills sit on B (s702/703) and on C (s1239/1240, s1272-1275). Harmless for A/B/C films; would be wrong-person framing in a D film."
+  },
+  {
+   "severity": "low",
+   "where": "scripts/trophy/render_v3.py:440-444 (track, hidden branch)",
+   "finding": "Reacquired samples whose clothing distance exceeds OCCLUDED_DIST are marked occluded with cx = the reacquired box centre and are absent from gapDecisions. v3.7 adds 3 such B samples (s465, s1749, s1750; B occluded 61 -> 64). Viewed here: all three are B."
+  }
+ ],
+ "conflictsResolvedABCcorrect": true,
+ "identityPass": true
+}
